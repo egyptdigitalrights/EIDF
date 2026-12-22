@@ -12,11 +12,22 @@ KEY='7f3c9a1e5b2d48c6a0e4f917d3b85c21'; O=Path('dist')
 N={'en':'Egyptian Initiative for Digital Freedom','ar':'المبادرة المصرية للحرية الرقمية'}
 T={'en':('ltr','Search the research','Research','About','العربية','Independent research and documentation on digital freedom in Egypt.','EIDF is an independent project, not affiliated with any government, party, religious or armed group, company or organisation.','No research found.'),
 'ar':('rtl','ابحث في الأبحاث','الأبحاث','من نحن','English','أبحاث وتوثيق مستقل حول الحرية الرقمية في مصر.','المبادرة مشروع مستقل، لا يتبع أي حكومة أو حزب أو جماعة دينية أو مسلحة أو شركة أو منظمة.','لا توجد أبحاث.')}
+SEARCH_STATUS={'en':('Showing {count} of {total} research items.','Showing {count} research items.'),'ar':('عرض {count} من أصل {total} بحث.','عرض {count} بحث.')}
 AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
 LOGO=f'{B}assets/images/logo.png'
-CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--fg:#282728;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#212737;--fg:#eaedf3;--ac:#ff8a3d;--ln:#3a4258}}
-body{margin:auto;max-width:46rem;padding:1rem;background:var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}a{color:inherit;text-decoration:underline dashed;text-underline-offset:.3em}a:hover,h2 a{color:var(--ac)}nav{display:flex;gap:1rem;justify-content:flex-end}header{text-align:center}
-input{box-sizing:border-box;width:100%;padding:.8rem;font:inherit;background:none;color:inherit;border:1px solid var(--ln);border-radius:.4rem}ul.p{list-style:none;padding:0}.p li{display:flex;gap:1rem;border-bottom:1px solid var(--ln);padding:1rem 0}.p li[hidden]{display:none}.p img{width:7rem;height:5rem;object-fit:cover}h2{font-size:1.2rem}img{max-width:100%}article img{height:auto}pre,table{display:block;overflow:auto}footer{font-size:.9rem;margin-top:3rem}'''
+CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--surface:#fff;--fg:#282728;--muted:#696669;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#212737;--surface:#292f40;--fg:#eaedf3;--muted:#b3b8c5;--ac:#ff9b5b;--ln:#41495d}}
+*{box-sizing:border-box}body{margin:auto;max-width:52rem;padding:1rem clamp(1rem,4vw,2rem);background:var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}
+a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.22em}a:hover{color:var(--ac)}:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;justify-content:flex-end;padding:.4rem 0 1rem;border-bottom:1px solid var(--ln)}
+nav a{font-size:.95rem}header{text-align:center}.site-header{padding:1.75rem 0 1.25rem}.site-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto .75rem}.site-header h1{margin:.25rem 0;font-size:clamp(1.5rem,5vw,2rem);line-height:1.3}.site-header>p{max-width:38rem;margin:.5rem auto 1.25rem;color:var(--muted)}
+.search{display:block;max-width:36rem;margin:1.25rem auto 0}.search input{width:100%;padding:.75rem 1rem;font:inherit;background:var(--surface);color:var(--fg);border:1px solid var(--ln);border-radius:.65rem}.search input:focus{border-color:var(--ac)}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.section-title{margin:1rem 0 .75rem;font-size:1.3rem}.research-list{display:grid;gap:.75rem;list-style:none;padding:0;margin:0}.research-card[hidden]{display:none}.research-card{display:grid;grid-template-columns:8rem minmax(0,1fr);align-items:center;gap:1rem;padding:.85rem;border:1px solid var(--ln);border-radius:.75rem;background:var(--surface);transition:border-color .15s,transform .15s}.research-card.no-thumbnail{grid-template-columns:minmax(0,1fr)}.research-card:hover{border-color:var(--ac);transform:translateY(-1px)}.research-thumb{display:block;overflow:hidden;border-radius:.45rem}.research-thumb img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.research-card h3{margin:0;font-size:1.13rem;line-height:1.45}.research-card h3 a{text-decoration:none}.research-card p{margin:.35rem 0 0;color:var(--muted);font-size:.94rem;line-height:1.55}.research-date{display:block;margin-top:.3rem;color:var(--muted);font-size:.85rem}.search-status{min-height:1.5em;margin:.4rem 0 0;color:var(--muted);font-size:.88rem}
+article{padding-top:1.25rem}article h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.3;margin:.35rem 0 .75rem}article h2{margin-top:2rem;font-size:1.45rem;line-height:1.4}article h3{margin-top:1.5rem;font-size:1.2rem}.article-meta{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0 0 1.25rem;padding-bottom:.8rem;border-bottom:1px solid var(--ln);color:var(--muted);font-size:.92rem}.article-cover{display:block;width:100%;max-height:28rem;object-fit:cover;border-radius:.75rem;margin:1rem 0 1.5rem}article img{height:auto}article blockquote{margin:1.25rem 0;padding:.25rem 1rem;border-inline-start:3px solid var(--ac);color:var(--muted)}article a{overflow-wrap:anywhere}pre,table{display:block;overflow:auto}footer{font-size:.9rem;color:var(--muted);margin-top:3rem;padding:1.25rem 0;border-top:1px solid var(--ln)}
+@media(max-width:520px){body{padding-inline:1rem}.site-header{padding-top:1.25rem}.site-logo{width:96px;height:96px}.research-card{grid-template-columns:6rem minmax(0,1fr);gap:.75rem;padding:.65rem}.research-card h3{font-size:1rem}.research-card p{font-size:.88rem}.article-meta{gap:.15rem .75rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+'''
 def load(p):
     slug,lang=p.stem.rsplit('.',1); s=p.read_text('utf-8-sig'); m={}
     h=re.match(r'---\s*\n(.*?)\n---\s*\n',s,re.S)
@@ -77,19 +88,30 @@ def build():
         if slug!='about' and languages != {'en','ar'}:
             print(f'Warning: {slug} is missing a language counterpart',file=sys.stderr)
     rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else f"/research/{d['slug']}/")
-    head=lambda n:f'<header><img src="{LOGO}" alt="EIDF" width="144" height="144"><h1>{n}</h1>'
+    head=lambda n:f'<header class="site-header"><img class="site-logo" src="{LOGO}" alt="EIDF" width="112" height="112"><h1>{n}</h1>'
     for d in docs:
         r=rel(d); about=d['slug']=='about'
         node={'@type':'AboutPage' if about else 'ScholarlyArticle','url':URL+r,'headline':d['title'],'description':d['desc'],'inLanguage':d['lang'],'publisher':{'@id':URL+'#org'},'author':{'@type':'Person','name':d['author']} if d['author'] else {'@id':URL+'#org'}}
         if d['date']: node['datePublished']=d['date']
-        cover=f'<img src="{e(d["img"])}" alt="">' if d['img'] and d['img'] not in d['body'] else ''
-        page(d['lang'],r,d['title']+' | EIDF',d['desc'],f'<article><h1>{e(d["title"])}</h1><p>{e(d["date"])} {e(d["author"])}</p>{cover}{d["body"]}</article>',node,{x['lang']:rel(x) for x in docs if x['slug']==d['slug']},d['img'])
+        cover=f'<img class="article-cover" src="{e(d["img"])}" alt="" fetchpriority="high">' if d['img'] and d['img'] not in d['body'] else ''
+        meta=[]
+        if d['date']: meta.append(f'<time datetime="{e(d["date"])}">{e(d["date"])}</time>')
+        if d['author']: meta.append(f'<span>{e(d["author"])}</span>')
+        metadata=f'<div class="article-meta">{"".join(meta)}</div>' if meta else ''
+        page(d['lang'],r,d['title']+' | EIDF',d['desc'],f'<article><h1>{e(d["title"])}</h1>{metadata}{cover}<div class="article-body">{d["body"]}</div></article>',node,{x['lang']:rel(x) for x in docs if x['slug']==d['slug']},d['img'])
         write(r+'index.md',f'# {d["title"]}\n\n{d["raw"]}')
     home={'en':'en/','ar':'ar/'}
     for l,t in T.items():
         posts=sorted((d for d in docs if d['lang']==l and d['slug']!='about'),key=lambda d:d['date'],reverse=True)
-        li=''.join(f'<li data-s="{e((d["title"]+" "+d["plain"]).lower())}">'+(f'<img src="{e(d["img"])}" alt="" loading="lazy">' if d['img'] else '')+f'<div><h2><a href="{B}{rel(d)}">{e(d["title"])}</a></h2>{e(d["date"])}<p>{e(d["desc"])}</p></div></li>' for d in posts)
-        main=head(N[l])+f'<p>{t[5]}</p><input type="search" id="q" placeholder="{t[1]}" aria-label="{t[1]}"></header><h2>{t[2]}</h2><ul class="p">{li}</ul><p id="n"{" hidden" if posts else ""}>{t[7]}</p>'+"<script>q.oninput=()=>{let c=0;document.querySelectorAll('.p li').forEach(x=>{x.hidden=!x.dataset.s.includes(q.value.toLowerCase());c+=!x.hidden});n.hidden=c>0}</script>"
+        li=''
+        for d in posts:
+            thumb=f'<a class="research-thumb" href="{B}{rel(d)}" tabindex="-1" aria-hidden="true"><img src="{e(d["img"])}" alt="" loading="lazy"></a>' if d['img'] else ''
+            published=f'<time class="research-date" datetime="{e(d["date"])}">{e(d["date"])}</time>' if d['date'] else ''
+            li+=f'<li class="research-card{" no-thumbnail" if not d["img"] else ""}" data-search="{e((d["title"]+" "+d["plain"]).casefold())}">{thumb}<div><h3><a href="{B}{rel(d)}">{e(d["title"])}</a></h3>{published}<p>{e(d["desc"])}</p></div></li>'
+        status,total=SEARCH_STATUS[l]
+        main=head(N[l])
+        main+=f'<p>{e(t[5])}</p><label class="search"><span class="visually-hidden">{e(t[1])}</span><input type="search" id="q" placeholder="{e(t[1])}" autocomplete="off"></label></header><h2 class="section-title">{e(t[2])}</h2><ul class="research-list">{li}</ul><p id="n"{" hidden" if posts else ""}>{e(t[7])}</p><p class="search-status" id="search-status" role="status" aria-live="polite"></p>'
+        main+=f'<script>(()=>{{const input=document.querySelector("#q"),items=[...document.querySelectorAll(".research-card")],empty=document.querySelector("#n"),status=document.querySelector("#search-status");const update=()=>{{const query=input.value.trim().toLowerCase(),visible=items.filter(item=>{{const match=item.dataset.search.includes(query);item.hidden=!match;return match}}).length;empty.hidden=visible!==0;status.textContent=query?{json.dumps(status)}.replace("{{count}}",visible).replace("{{total}}",items.length):{json.dumps(total)}.replace("{{count}}",items.length)}};input.addEventListener("input",update);update()}})()</script>'
         page(l,l+'/',N[l],t[5],main,{'@type':'CollectionPage','url':URL+l+'/','name':N[l],'inLanguage':l},home)
         items=''
         for d in posts:
