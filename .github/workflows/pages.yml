@@ -19,7 +19,11 @@ jobs:
           curl -fsS "${{ steps.p.outputs.base_url }}/hashes.json" -o old.json || echo '{}' > old.json
       - run: python build.py
       - uses: actions/upload-pages-artifact@v3
-        with: {path: dist}
+        with:
+          path: dist
+          name: github-pages-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - run: python build.py ping
         continue-on-error: true
