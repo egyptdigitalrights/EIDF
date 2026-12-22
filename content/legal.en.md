@@ -44,7 +44,7 @@ We make reasonable efforts to ensure that the information we publish is accurate
 
 ## Takedown requests
 
-If you believe content on this site infringes your rights, or you have a request to correct or remove material, contact us at [contact email]. Please include the page address, the specific content concerned, and the basis for your request. We will review requests in good faith.
+If you believe content on this site infringes your rights, or you have a request to correct or remove material, contact us at [egyptdigitalrights.cymbal152@passinbox.com](mailto:egyptdigitalrights.cymbal152@passinbox.com). Please include the page address, the specific content concerned, and the basis for your request. We will review requests in good faith.
 
 ## Liability
 
