@@ -12,6 +12,8 @@ jobs:
       - run: pip install markdown==3.7 pillow==11.0.0
       - id: p
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - run: |
           echo "SITE_URL=${{ steps.p.outputs.base_url }}" >> $GITHUB_ENV
           curl -fsS "${{ steps.p.outputs.base_url }}/hashes.json" -o old.json || echo '{}' > old.json
