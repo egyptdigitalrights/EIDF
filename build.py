@@ -28,6 +28,18 @@ nav a{font-size:.95rem}header{text-align:center}.site-header{padding:1.75rem 0 1
 article{padding-top:1.25rem}article h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.3;margin:.35rem 0 .75rem}article h2{margin-top:2rem;font-size:1.45rem;line-height:1.4}article h3{margin-top:1.5rem;font-size:1.2rem}.article-meta{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0 0 1.25rem;padding-bottom:.8rem;border-bottom:1px solid var(--ln);color:var(--muted);font-size:.92rem}.article-cover{display:block;width:100%;max-height:28rem;object-fit:cover;border-radius:.75rem;margin:1rem 0 1.5rem}article img{height:auto}article blockquote{margin:1.25rem 0;padding:.25rem 1rem;border-inline-start:3px solid var(--ac);color:var(--muted)}article a{overflow-wrap:anywhere}pre,table{display:block;overflow:auto}footer{font-size:.9rem;color:var(--muted);margin-top:3rem;padding:1.25rem 0;border-top:1px solid var(--ln)}
 @media(max-width:520px){body{padding-inline:1rem}.site-header{padding-top:1.25rem}.site-logo{width:96px;height:96px}.research-card{grid-template-columns:6rem minmax(0,1fr);gap:.75rem;padding:.65rem}.research-card h3{font-size:1rem}.research-card p{font-size:.88rem}.article-meta{gap:.15rem .75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+html[lang="en"] body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1.02rem;line-height:1.72;letter-spacing:-.012em}
+html[lang="en"] .site-header h1,html[lang="en"] article h1{letter-spacing:-.04em;font-weight:750}
+html[lang="en"] .site-header h1{font-size:clamp(1.65rem,5vw,2.2rem)}
+html[lang="en"] .section-title,html[lang="en"] article h2,html[lang="en"] article h3{letter-spacing:-.025em;font-weight:700}
+html[lang="en"] .research-card h3{letter-spacing:-.02em}
+html[lang="en"] article .article-body{max-width:68ch;margin-inline:auto;line-height:1.82}
+html[lang="en"] article .article-body p{margin-block:0 1.2em}
+html[lang="en"] article .article-body h2{margin-top:2.2em}
+html[lang="en"] article .article-body li+li{margin-top:.35em}
+html[lang="en"] article .article-body :not(pre)>code{padding:.12em .35em;border-radius:.3em;background:var(--surface);font-size:.9em}
+html[lang="en"] article .article-body a{text-decoration-color:var(--ln)}
+html[lang="en"] article .article-body a:hover{text-decoration-color:var(--ac)}
 '''
 
 ANSI_RE=re.compile(r'(?:\x1b|\\x1b|\\033)\[([0-9;]*)m')
