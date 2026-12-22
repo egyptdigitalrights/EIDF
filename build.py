@@ -148,6 +148,14 @@ def load(p):
         for l in h[1].splitlines():
             k,_,v=l.partition(':'); m[k.strip()]=v.strip().strip('"')
         s=s[h.end():]
+    content_file=m.get('content_file','').strip()
+    if content_file:
+        content_path=(p.parent/content_file).resolve()
+        if not content_path.is_relative_to(p.parent.resolve()):
+            raise ValueError(f'{p}: content_file must stay inside the content directory')
+        if not content_path.is_file():
+            raise ValueError(f'{p}: content file not found: {content_file}')
+        s=content_path.read_text('utf-8-sig')
     ansi_blocks=[]
     def replace_ansi_block(match):
         marker=f'EIDFANSIBLOCK{len(ansi_blocks)}TOKEN'
@@ -230,7 +238,11 @@ def build():
     for d in docs:
         r=rel(d); about=d['slug']=='about'
         page_type={'about':'AboutPage','contact':'ContactPage','legal':'WebPage'}.get(d['slug'],'ScholarlyArticle')
-        node={'@type':page_type,'url':URL+r,'headline':d['title'],'description':d['desc'],'inLanguage':d['lang'],'publisher':{'@id':URL+'#org'},'author':{'@type':'Person','name':d['author']} if d['author'] else {'@id':URL+'#org'}}
+        node={'@type':page_type,'@id':URL+r+'#article','url':URL+r,'headline':d['title'],'description':d['desc'],'inLanguage':d['lang'],'publisher':{'@id':URL+'#org'},'author':{'@type':'Person','name':d['author']} if d['author'] else {'@id':URL+'#org'}}
+        counterpart=next((x for x in docs if x['slug']==d['slug'] and x['lang']!=d['lang']),None)
+        if counterpart:
+            counterpart_id=URL+rel(counterpart)+'#article'
+            node['workTranslation' if d['lang']=='en' else 'translationOfWork']={'@id':counterpart_id}
         if d['date']: node['datePublished']=d['date']
         about_logo=f'<img class="about-logo" src="{LOGO}" alt="EIDF logo" width="112" height="112">' if about else ''
         cover=f'<img class="article-cover" src="{e(d["img"])}" alt="" fetchpriority="high">' if d['img'] and d['img'] not in d['body'] else ''

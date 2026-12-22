@@ -35,6 +35,33 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("<script>", document["body"])
             self.assertIn("<strong>Safe</strong>", document["body"])
 
+    def test_load_uses_separate_article_content_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            content = Path(directory)
+            page = content / "study.en.md"
+            article = content / "research" / "study.en.md"
+            article.parent.mkdir()
+            article.write_text("## Searchable article\n\nResearch text.\n", "utf-8")
+            page.write_text(
+                "---\ntitle: Study\ndescription: Description\ncontent_file: research/study.en.md\n---\n",
+                "utf-8",
+            )
+
+            document = build.load(page)
+
+            self.assertIn("Searchable article</h2>", document["body"])
+            self.assertIn("Research text.", document["plain"])
+
+    def test_load_rejects_content_file_outside_content_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            page = Path(directory) / "study.en.md"
+            page.write_text(
+                "---\ntitle: Study\ndescription: Description\ncontent_file: ../outside.md\n---\n",
+                "utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "content_file must stay inside the content directory"):
+                build.load(page)
+
     def test_load_renders_ansi_art_with_escaped_text(self):
         with tempfile.TemporaryDirectory() as directory:
             page = Path(directory) / "sample.en.md"
@@ -105,6 +132,10 @@ class BuildTests(unittest.TestCase):
             self.assertIn("© ", root)
             self.assertIn("© ", english)
             self.assertIn("© ", arabic)
+            english_legal = (output / "en/legal/index.html").read_text("utf-8")
+            arabic_legal = (output / "ar/legal/index.html").read_text("utf-8")
+            self.assertIn('"workTranslation": {"@id":', english_legal)
+            self.assertIn('"translationOfWork": {"@id":', arabic_legal)
 
 
 if __name__ == "__main__":
