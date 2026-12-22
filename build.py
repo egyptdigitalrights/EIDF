@@ -9,8 +9,8 @@ N={'en':'Egyptian Initiative for Digital Freedom','ar':'المبادرة الم�
 T={'en':('ltr','Search the research','Research','About','العربية','Independent research and documentation on digital freedom in Egypt.','EIDF is an independent project, not affiliated with any government, party, religious or armed group, company or organisation.','No research found.'),
 'ar':('rtl','ابحث في الأبحاث','الأبحاث','من نحن','English','أبحاث وتوثيق مستقل حول الحرية الرقمية في مصر.','المبادرة مشروع مستقل، لا يتبع أي حكومة أو حزب أو جماعة دينية أو مسلحة أو شركة أو منظمة.','لا توجد أبحاث.')}
 AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
-CSS=f'@font-face{{font-family:Y;src:url({B}FFYaseer-Regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Y;font-weight:700;src:url({B}FFYaseer-Solid.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--fg:#282728;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#212737;--fg:#eaedf3;--ac:#ff8a3d;--ln:#3a4258}}
-body{margin:auto;max-width:46rem;padding:1rem;background:var(--bg);color:var(--fg);font:1.05rem/1.75 Y,system-ui,sans-serif}a{color:inherit;text-decoration:underline dashed;text-underline-offset:.3em}a:hover,h2 a{color:var(--ac)}nav{display:flex;gap:1rem;justify-content:flex-end}header{text-align:center}
+CSS=f'@font-face{{font-family:Arabic;src:url({B}arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}arabic-bold.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--fg:#282728;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#212737;--fg:#eaedf3;--ac:#ff8a3d;--ln:#3a4258}}
+body{margin:auto;max-width:46rem;padding:1rem;background:var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}a{color:inherit;text-decoration:underline dashed;text-underline-offset:.3em}a:hover,h2 a{color:var(--ac)}nav{display:flex;gap:1rem;justify-content:flex-end}header{text-align:center}
 input{box-sizing:border-box;width:100%;padding:.8rem;font:inherit;background:none;color:inherit;border:1px solid var(--ln);border-radius:.4rem}ul.p{list-style:none;padding:0}.p li{display:flex;gap:1rem;border-bottom:1px solid var(--ln);padding:1rem 0}.p li[hidden]{display:none}.p img{width:7rem;height:5rem;object-fit:cover}h2{font-size:1.2rem}img{max-width:100%}article img{height:auto}pre,table{display:block;overflow:auto}footer{font-size:.9rem;margin-top:3rem}'''
 def load(p):
     slug,lang=p.stem.rsplit('.',1); s=p.read_text('utf-8-sig'); m={}
@@ -38,7 +38,7 @@ def page(lang,r,title,desc,main,node,alts,img=''):
     pages[r]=alts
 def build():
     shutil.rmtree(O,ignore_errors=True); O.mkdir()
-    for f in ('FFYaseer-Regular.otf','FFYaseer-Solid.otf'): shutil.copy(f,O/f)
+    for f in ('arabic-regular.otf','arabic-bold.otf'): shutil.copy(f,O/f)
     Image.open('932c5ddb-3915-4e83-ad06-b5c828b234d6.png').resize((512,512)).save(O/'logo.png')
     if Path('content/images').is_dir(): shutil.copytree('content/images',O/'images')
     docs=[d for d in (load(p) for p in sorted(Path('content').glob('*.*.md')) if p.name[0]!='_') if not d['draft']]
