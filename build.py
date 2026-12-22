@@ -15,8 +15,9 @@ T={'en':('ltr','Search the research','Research','About','العربية','Indepe
 SEARCH_STATUS={'en':('Showing {count} of {total} research items.','Showing {count} research items.'),'ar':('عرض {count} من أصل {total} بحث.','عرض {count} بحث.')}
 AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
 LOGO=f'{B}assets/images/logo.png'
+INTER=f'{B}assets/fonts/inter-variable.woff2'
 ANSI_STYLES={}
-CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--surface:#fff;--fg:#282728;--muted:#696669;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}
+CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}@font-face{{font-family:Inter;src:url({INTER}) format("woff2");font-weight:100 900;font-display:swap}}'+''':root{--bg:#fdfdfd;--surface:#fff;--fg:#282728;--muted:#696669;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#212737;--surface:#292f40;--fg:#eaedf3;--muted:#b3b8c5;--ac:#ff9b5b;--ln:#41495d}}
 *{box-sizing:border-box}body{margin:auto;max-width:52rem;padding:1rem clamp(1rem,4vw,2rem);background:var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}
 a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.22em}a:hover{color:var(--ac)}:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
@@ -170,7 +171,7 @@ def page(lang,r,title,desc,main,node,alts,img=''):
 def build():
     shutil.rmtree(O,ignore_errors=True); O.mkdir()
     (O/'assets/fonts').mkdir(parents=True)
-    for f in ('arabic-regular.otf','arabic-bold.otf'): shutil.copy(Path('assets/fonts')/f,O/'assets/fonts'/f)
+    for f in ('arabic-regular.otf','arabic-bold.otf','inter-variable.woff2'): shutil.copy(Path('assets/fonts')/f,O/'assets/fonts'/f)
     logo=O/'assets/images/logo.png'; logo.parent.mkdir(parents=True)
     Image.open('assets/images/logo.png').resize((512,512)).save(logo)
     if Path('content/images').is_dir(): shutil.copytree('content/images',O/'images')
