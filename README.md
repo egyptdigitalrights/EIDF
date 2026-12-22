@@ -12,11 +12,18 @@ The Egyptian Initiative for Digital Freedom (EIDF) is an independent research an
 
 ## Build locally
 
-Requires Python 3.12. Install the pinned dependencies and run the generator:
+Requires Python 3.12. Create a virtual environment, install the pinned dependencies, and run the generator:
 
 ```sh
+python -m venv .venv
+. .venv/bin/activate
 python -m pip install -r requirements.txt
 python build.py
+python validate.py
 ```
 
 The generated site is in `dist/`. Set `SITE_URL` when building for a different public URL; GitHub Pages sets it automatically in the deployment workflow.
+
+## Rights and reuse
+
+Check permissions before reusing repository content or source code outside this project. The Arabic font is subject to the `FF-Yaseer-EULA.pdf` file in `assets/fonts/`; dependency licenses are governed by their respective packages.

@@ -1,7 +1,9 @@
 import os,re,json,shutil,sys,hashlib,urllib.request
+from datetime import date, datetime, timezone
 from html import escape as e
 from pathlib import Path
 import markdown
+import bleach
 from PIL import Image
 URL=(os.environ.get('SITE_URL') or 'https://egyptdigitalrights.github.io/EIDF').rstrip('/')+'/'
 BASE_PATH=URL.split('/',3)[3]
@@ -22,11 +24,27 @@ def load(p):
         for l in h[1].splitlines():
             k,_,v=l.partition(':'); m[k.strip()]=v.strip().strip('"')
         s=s[h.end():]
-    body=re.sub(r'src="(?:\./)?images/',f'src="{B}images/',markdown.markdown(s,extensions=['extra','toc']))
+    body=markdown.markdown(s,extensions=['extra','toc'])
+    body=re.sub(r'src="(?:\./)?images/',f'src="{B}images/',body)
+    body=bleach.clean(body,tags={'h1','h2','h3','h4','h5','h6','p','br','hr','strong','b','em','i','u','s','del','blockquote','pre','code','ul','ol','li','a','img','table','thead','tbody','tfoot','tr','th','td','caption','details','summary','sup','sub','dl','dt','dd','abbr'},attributes={'*':['id','class','title'],'a':['href','title','rel'],'img':['src','alt','title','width','height','loading'],'th':['align','colspan','rowspan'],'td':['align','colspan','rowspan'],'abbr':['title']},protocols={'http','https','mailto'},strip=True)
     plain=' '.join(re.sub('<[^>]+>',' ',body).split())
     i=m.get('image',''); f=re.search(r'<img[^>]+src="([^"]+)"',body)
     i=(i if i.startswith('http') else B+i) if i else (f[1] if f else '')
-    return dict(slug=slug,lang=lang,body=body,raw=s,plain=plain,img=i,title=m.get('title',slug),desc=m.get('description') or plain[:155],date=m.get('date',''),author=m.get('author',''),draft=m.get('draft')=='true')
+    title=m.get('title','').strip()
+    desc=m.get('description','').strip()
+    draft=m.get('draft','false').lower()
+    if not title: raise ValueError(f'{p}: missing required frontmatter field "title"')
+    if not desc: raise ValueError(f'{p}: missing required frontmatter field "description"')
+    if draft not in ('true','false',''): raise ValueError(f'{p}: draft must be true or false')
+    published=m.get('date','').strip()
+    if published:
+        try: date.fromisoformat(published)
+        except ValueError: raise ValueError(f'{p}: date must use YYYY-MM-DD')
+    if i:
+        image_path=i.removeprefix(B).removeprefix('/')
+        if not i.startswith(('http://','https://')) and not (p.parent/image_path).exists():
+            raise ValueError(f'{p}: image not found: {image_path}')
+    return dict(slug=slug,lang=lang,body=body,raw=s,plain=plain,img=i,title=title,desc=desc,date=published,author=m.get('author','').strip(),draft=draft=='true')
 full=lambda u:u if u.startswith('http') else URL+u.removeprefix(B)
 def write(r,s):
     f=O/r; f.parent.mkdir(parents=True,exist_ok=True); f.write_text(s,'utf-8')
@@ -46,7 +64,18 @@ def build():
     logo=O/'assets/images/logo.png'; logo.parent.mkdir(parents=True)
     Image.open('assets/images/logo.png').resize((512,512)).save(logo)
     if Path('content/images').is_dir(): shutil.copytree('content/images',O/'images')
-    docs=[d for d in (load(p) for p in sorted(Path('content').glob('*.*.md')) if p.name[0]!='_') if not d['draft']]
+    source_pages=sorted(Path('content').glob('*.*.md'))
+    docs=[d for d in (load(p) for p in source_pages if p.name[0]!='_') if not d['draft']]
+    seen=set()
+    slugs={}
+    for d in docs:
+        key=(d['lang'],d['slug'])
+        if key in seen: raise ValueError(f'duplicate content slug: {d["lang"]}/{d["slug"]}')
+        seen.add(key)
+        slugs.setdefault(d['slug'],set()).add(d['lang'])
+    for slug,languages in slugs.items():
+        if slug!='about' and languages != {'en','ar'}:
+            print(f'Warning: {slug} is missing a language counterpart',file=sys.stderr)
     rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else f"/research/{d['slug']}/")
     head=lambda n:f'<header><img src="{LOGO}" alt="EIDF" width="144" height="144"><h1>{n}</h1>'
     for d in docs:
@@ -62,10 +91,21 @@ def build():
         li=''.join(f'<li data-s="{e((d["title"]+" "+d["plain"]).lower())}">'+(f'<img src="{e(d["img"])}" alt="" loading="lazy">' if d['img'] else '')+f'<div><h2><a href="{B}{rel(d)}">{e(d["title"])}</a></h2>{e(d["date"])}<p>{e(d["desc"])}</p></div></li>' for d in posts)
         main=head(N[l])+f'<p>{t[5]}</p><input type="search" id="q" placeholder="{t[1]}" aria-label="{t[1]}"></header><h2>{t[2]}</h2><ul class="p">{li}</ul><p id="n"{" hidden" if posts else ""}>{t[7]}</p>'+"<script>q.oninput=()=>{let c=0;document.querySelectorAll('.p li').forEach(x=>{x.hidden=!x.dataset.s.includes(q.value.toLowerCase());c+=!x.hidden});n.hidden=c>0}</script>"
         page(l,l+'/',N[l],t[5],main,{'@type':'CollectionPage','url':URL+l+'/','name':N[l],'inLanguage':l},home)
-        items=''.join(f'<item><title>{e(d["title"])}</title><link>{URL}{rel(d)}</link><description>{e(d["desc"])}</description></item>' for d in posts)
+        items=''
+        for d in posts:
+            pub=''
+            guid=f'<guid>{URL}{rel(d)}</guid>'
+            if d['date']:
+                pub_dt=datetime.strptime(d['date'],'%Y-%m-%d').replace(tzinfo=timezone.utc)
+                pub=f'<pubDate>{pub_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")}</pubDate>'
+            items+=f'<item><title>{e(d["title"])}</title><link>{URL}{rel(d)}</link><description>{e(d["desc"])}</description>{pub}{guid}</item>'
         write(l+'/rss.xml',f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{N[l]}</title><link>{URL}{l}/</link><description>{t[5]}</description>{items}</channel></rss>')
     page('en','',N['en'],T['en'][5],head(N['en'])+f'<p><a href="{B}en/">English</a> | <a href="{B}ar/">العربية</a></p></header>',{'@type':'WebSite','url':URL,'name':N['en'],'alternateName':N['ar']},home)
-    sm=''.join(f'<url><loc>{URL}{r}</loc></url>' for r in pages)
+    page_dates={rel(d):d['date'] for d in docs}
+    sm=''
+    for r in pages:
+        lastmod=f'<lastmod>{e(page_dates[r])}</lastmod>' if page_dates.get(r) else ''
+        sm+=f'<url><loc>{e(URL+r)}</loc>{lastmod}</url>'
     write('sitemap.xml',f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     write('robots.txt',f'User-agent: *\nAllow: /\n\nSitemap: {URL}sitemap.xml\n')
     write('llms.txt',f'# {N["en"]}\n\n'+''.join(f'- [{d["title"]}]({URL}{rel(d)}index.md): {d["desc"]}\n' for d in docs))
