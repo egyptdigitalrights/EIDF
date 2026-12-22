@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import build
 
@@ -80,6 +81,30 @@ class BuildTests(unittest.TestCase):
         self.assertIn("egyptdigitalrights.cymbal152@passinbox.com", arabic_contact["body"])
         self.assertIn("How we research", english_about["body"])
         self.assertIn("منهجنا البحثي", arabic_about["body"])
+
+    def test_root_page_has_bilingual_search_and_copyright(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "dist"
+
+            def skip_font_download(destination):
+                (destination / "cairo-arabic.woff2").write_bytes(b"font")
+                (destination / "Cairo-OFL.txt").write_text("license", "utf-8")
+
+            with patch.object(build, "O", output), patch.object(build, "fetch_cairo", skip_font_download):
+                build.build()
+
+            root = (output / "index.html").read_text("utf-8")
+            english = (output / "en/index.html").read_text("utf-8")
+            arabic = (output / "ar/index.html").read_text("utf-8")
+            self.assertIn('id="q"', root)
+            self.assertIn("Search research in English or Arabic", root)
+            self.assertIn('addEventListener("input",update)', root)
+            self.assertIn('lang="ar"', root)
+            self.assertIn('class="language-switch"', english)
+            self.assertIn('<svg aria-hidden="true"', english)
+            self.assertIn("© ", root)
+            self.assertIn("© ", english)
+            self.assertIn("© ", arabic)
 
 
 if __name__ == "__main__":
