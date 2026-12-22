@@ -6,7 +6,7 @@ The Egyptian Initiative for Digital Freedom (EIDF) is an independent research an
 
 - `assets/fonts/` contains the Arabic fonts, the bundled Inter variable font, and their licenses.
 - `assets/images/logo.png` is the site logo.
-- `content/` contains English and Arabic Markdown pages. Put article images in `content/images/`.
+- `content/` contains English and Arabic Markdown pages. Put article images in `content/images/`; `content/ascii-art.ans` is the colored landing-page hero.
 - `build.py` generates the static site in `dist/`.
 - `.github/workflows/pages.yml` builds and deploys the site to GitHub Pages.
 

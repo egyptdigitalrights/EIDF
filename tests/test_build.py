@@ -56,6 +56,13 @@ class BuildTests(unittest.TestCase):
         self.assertIn(">red</span>", output)
         self.assertIn(">block</span>", output)
 
+    def test_hero_art_renders_uploaded_colored_art(self):
+        output = build.hero_art()
+        self.assertIn('<pre class="hero-art">', output)
+        self.assertIn('<span class="ansi-', output)
+        self.assertNotIn("\x1b[", output)
+        self.assertIn(".hero-art .ansi-", build.ansi_stylesheet())
+
 
 if __name__ == "__main__":
     unittest.main()

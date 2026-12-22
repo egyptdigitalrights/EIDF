@@ -17,19 +17,28 @@ AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
 LOGO=f'{B}assets/images/logo.png'
 INTER=f'{B}assets/fonts/inter-variable.woff2'
 ANSI_STYLES={}
-CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}@font-face{{font-family:Inter;src:url({INTER}) format("woff2");font-weight:100 900;font-display:swap}}'+''':root{--bg:#fdfdfd;--surface:#fff;--fg:#282728;--muted:#696669;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#212737;--surface:#292f40;--fg:#eaedf3;--muted:#b3b8c5;--ac:#ff9b5b;--ln:#41495d}}
-*{box-sizing:border-box}body{margin:auto;max-width:52rem;padding:1rem clamp(1rem,4vw,2rem);background:var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}
-a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.22em}a:hover{color:var(--ac)}:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
-nav{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;justify-content:flex-end;padding:.4rem 0 1rem;border-bottom:1px solid var(--ln)}
-nav a{font-size:.95rem}header{text-align:center}.site-header{padding:1.75rem 0 1.25rem}.site-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto .75rem}.site-header h1{margin:.25rem 0;font-size:clamp(1.5rem,5vw,2rem);line-height:1.3}.site-header>p{max-width:38rem;margin:.5rem auto 1.25rem;color:var(--muted)}
-.search{display:block;max-width:36rem;margin:1.25rem auto 0}.search input{width:100%;padding:.75rem 1rem;font:inherit;background:var(--surface);color:var(--fg);border:1px solid var(--ln);border-radius:.65rem}.search input:focus{border-color:var(--ac)}
+CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}@font-face{{font-family:Inter;src:url({INTER}) format("woff2");font-weight:100 900;font-display:swap}}'+''':root{--bg:#111720;--surface:#171f2a;--surface-raised:#1d2734;--fg:#e5eaf0;--muted:#9ba8b7;--ac:#f0a35f;--terminal:#8fc9a8;--ln:#2d3948;color-scheme:dark}
+*{box-sizing:border-box}body{margin:auto;max-width:56rem;padding:1rem clamp(1rem,4vw,2rem);background:radial-gradient(ellipse at 50% 0,rgba(43,65,84,.2),transparent 38rem),var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}
+a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.22em}a:hover{color:var(--ac)}:focus-visible{outline:3px solid var(--terminal);outline-offset:3px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.55rem .7rem;border:1px solid var(--ln);border-radius:.8rem;background:rgba(23,31,42,.94)}
+.nav-brand{display:inline-flex;align-items:center;gap:.6rem;font:700 .95rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-decoration:none}
+.nav-brand img{display:block;width:2rem;height:2rem;object-fit:contain}.nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}
+.nav-links a{padding:.35rem .7rem;border:1px solid transparent;border-radius:.5rem;color:var(--muted);font-size:.9rem;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.nav-links a:hover,.nav-links a[aria-current="page"]{border-color:var(--ln);background:var(--surface-raised);color:var(--fg)}
+header{text-align:center}.site-header{padding:1.75rem 0 1.25rem}.site-header h1{margin:.25rem 0;font-size:clamp(1.5rem,5vw,2rem);line-height:1.3}.site-header>p{max-width:38rem;margin:.5rem auto 1.25rem;color:var(--muted)}
+.hero-frame{max-width:100%;margin:1rem auto 1.35rem;overflow:hidden;border:1px solid var(--ln);border-radius:.8rem;background:#0d131b;text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.hero-frame-bar{display:flex;align-items:center;gap:.4rem;padding:.55rem .75rem;border-bottom:1px solid var(--ln);color:var(--muted);font:500 .72rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}
+.hero-frame-bar span:last-child{margin-inline-start:.5rem}.hero-dot{width:.48rem;height:.48rem;border-radius:50%;background:#687688}.hero-dot:first-child{background:#e58d6f}.hero-dot:nth-child(2){background:#e5bd70}.hero-dot:nth-child(3){background:var(--terminal)}
+.hero-art{width:max-content;max-width:100%;margin:0 auto;padding:.8rem .5rem;overflow:hidden;color:var(--fg);font:500 clamp(2px,.68vw,7px)/1.12 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4;unicode-bidi:plaintext}
+.about-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 1rem}
+.search{display:block;max-width:36rem;margin:1.25rem auto 0}.search input{width:100%;padding:.75rem 1rem;font:inherit;background:var(--surface);color:var(--fg);border:1px solid var(--ln);border-radius:.65rem}.search input:focus{border-color:var(--terminal)}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.section-title{margin:1rem 0 .75rem;font-size:1.3rem}.research-list{display:grid;gap:.75rem;list-style:none;padding:0;margin:0}.research-card[hidden]{display:none}.research-card{display:grid;grid-template-columns:8rem minmax(0,1fr);align-items:center;gap:1rem;padding:.85rem;border:1px solid var(--ln);border-radius:.75rem;background:var(--surface);transition:border-color .15s,transform .15s}.research-card.no-thumbnail{grid-template-columns:minmax(0,1fr)}.research-card:hover{border-color:var(--ac);transform:translateY(-1px)}.research-thumb{display:block;overflow:hidden;border-radius:.45rem}.research-thumb img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.research-card h3{margin:0;font-size:1.13rem;line-height:1.45}.research-card h3 a{text-decoration:none}.research-card p{margin:.35rem 0 0;color:var(--muted);font-size:.94rem;line-height:1.55}.research-date{display:block;margin-top:.3rem;color:var(--muted);font-size:.85rem}.search-status{min-height:1.5em;margin:.4rem 0 0;color:var(--muted);font-size:.88rem}
+.section-title{margin:1rem 0 .75rem;font-size:1.3rem}.research-list{display:grid;gap:.75rem;list-style:none;padding:0;margin:0}.research-card[hidden]{display:none}.research-card{display:grid;grid-template-columns:8rem minmax(0,1fr);align-items:center;gap:1rem;padding:.85rem;border:1px solid var(--ln);border-radius:.75rem;background:var(--surface);transition:border-color .15s,transform .15s}.research-card.no-thumbnail{grid-template-columns:minmax(0,1fr)}.research-card:hover{border-color:var(--terminal);transform:translateY(-1px)}.research-thumb{display:block;overflow:hidden;border:1px solid var(--ln);border-radius:.5rem;background:var(--surface-raised)}.research-thumb img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.research-card h3{margin:0;font-size:1.13rem;line-height:1.45}.research-card h3 a{text-decoration:none}.research-card p{margin:.35rem 0 0;color:var(--muted);font-size:.94rem;line-height:1.55}.research-date{display:block;margin-top:.3rem;color:var(--muted);font-size:.85rem}.search-status{min-height:1.5em;margin:.4rem 0 0;color:var(--muted);font-size:.88rem}
 article{padding-top:1.25rem}article h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.3;margin:.35rem 0 .75rem}article h2{margin-top:2rem;font-size:1.45rem;line-height:1.4}article h3{margin-top:1.5rem;font-size:1.2rem}.article-meta{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0 0 1.25rem;padding-bottom:.8rem;border-bottom:1px solid var(--ln);color:var(--muted);font-size:.92rem}.article-cover{display:block;width:100%;max-height:28rem;object-fit:cover;border-radius:.75rem;margin:1rem 0 1.5rem}article img{height:auto}article blockquote{margin:1.25rem 0;padding:.25rem 1rem;border-inline-start:3px solid var(--ac);color:var(--muted)}article a{overflow-wrap:anywhere}pre,table{display:block;overflow:auto}footer{font-size:.9rem;color:var(--muted);margin-top:3rem;padding:1.25rem 0;border-top:1px solid var(--ln)}
-@media(max-width:520px){body{padding-inline:1rem}.site-header{padding-top:1.25rem}.site-logo{width:96px;height:96px}.research-card{grid-template-columns:6rem minmax(0,1fr);gap:.75rem;padding:.65rem}.research-card h3{font-size:1rem}.research-card p{font-size:.88rem}.article-meta{gap:.15rem .75rem}}
+@media(max-width:520px){body{padding-inline:1rem}.site-nav{align-items:flex-start}.nav-brand{gap:.4rem}.nav-links{justify-content:flex-end;gap:.1rem}.nav-links a{padding:.35rem .45rem;font-size:.84rem}.site-header{padding-top:1.25rem}.research-card{grid-template-columns:6rem minmax(0,1fr);gap:.75rem;padding:.65rem}.research-card h3{font-size:1rem}.research-card p{font-size:.88rem}.article-meta{gap:.15rem .75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 html[lang="en"] body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1.02rem;line-height:1.72;letter-spacing:-.012em}
+html[lang="en"] .nav-brand,html[lang="en"] .hero-frame-bar,html[lang="en"] .hero-art{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 html[lang="en"] .site-header h1,html[lang="en"] article h1{letter-spacing:-.04em;font-weight:750}
 html[lang="en"] .site-header h1{font-size:clamp(1.65rem,5vw,2.2rem)}
 html[lang="en"] .section-title,html[lang="en"] article h2,html[lang="en"] article h3{letter-spacing:-.025em;font-weight:700}
@@ -118,7 +127,11 @@ def render_ansi(text):
     return ''.join(output)
 
 def ansi_stylesheet():
-    return ''.join(f'.ansi-art .{name}{{{rules}}}' for name,rules in ANSI_STYLES.values())
+    return ''.join(f'.ansi-art .{name},.hero-art .{name}{{{rules}}}' for name,rules in ANSI_STYLES.values())
+def hero_art():
+    artwork=Path('content/ascii-art.ans').read_text('utf-8')
+    rendered=render_ansi(artwork)
+    return f'<div class="hero-frame" aria-hidden="true"><div class="hero-frame-bar"><span class="hero-dot"></span><span class="hero-dot"></span><span class="hero-dot"></span><span>eidf / research</span></div><pre class="hero-art">{rendered}</pre></div>'
 def load(p):
     slug,lang=p.stem.rsplit('.',1); s=p.read_text('utf-8-sig'); m={}
     h=re.match(r'---\s*\n(.*?)\n---\s*\n',s,re.S)
@@ -166,7 +179,10 @@ def page(lang,r,title,desc,main,node,alts,img=''):
     ld=json.dumps({'@context':'https://schema.org','@graph':[org,node]},ensure_ascii=False).replace('<','\\u003c')
     al=''.join(f'<link rel="alternate" hreflang="{l}" href="{URL}{x}">' for l,x in alts.items())
     pic=full(img) if img else URL+'assets/images/logo.png'
-    write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}{ansi_stylesheet()}.ansi-art{{margin:1rem 0;padding:1rem;overflow:auto;border:1px solid var(--ln);border-radius:.65rem;background:var(--surface);color:var(--fg);font:500 .9rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4;unicode-bidi:plaintext}}</style></head><body><nav><a href="{B}{lang}/">{res}</a><a href="{B}{lang}/about/">{about}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></nav><main>{main}</main><footer>{note}</footer></body></html>')
+    home_current=' aria-current="page"' if r==lang+'/' else ''
+    about_current=' aria-current="page"' if r==lang+'/about/' else ''
+    nav=f'<nav class="site-nav"><a class="nav-brand" href="{B}{lang}/"><img src="{LOGO}" alt="" width="32" height="32"><span>EIDF</span></a><div class="nav-links"><a href="{B}{lang}/"{home_current}>{res}</a><a href="{B}{lang}/about/"{about_current}>{about}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></div></nav>'
+    write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}{ansi_stylesheet()}.ansi-art{{margin:1rem 0;padding:1rem;overflow:auto;border:1px solid var(--ln);border-radius:.65rem;background:var(--surface);color:var(--fg);font:500 .9rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4;unicode-bidi:plaintext}}</style></head><body>{nav}<main>{main}</main><footer>{note}</footer></body></html>')
     pages[r]=alts
 def build():
     shutil.rmtree(O,ignore_errors=True); O.mkdir()
@@ -177,6 +193,7 @@ def build():
     if Path('content/images').is_dir(): shutil.copytree('content/images',O/'images')
     source_pages=sorted(Path('content').glob('*.*.md'))
     docs=[d for d in (load(p) for p in source_pages if p.name[0]!='_') if not d['draft']]
+    artwork=hero_art()
     seen=set()
     slugs={}
     for d in docs:
@@ -188,17 +205,19 @@ def build():
         if slug!='about' and languages != {'en','ar'}:
             print(f'Warning: {slug} is missing a language counterpart',file=sys.stderr)
     rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else f"/research/{d['slug']}/")
-    head=lambda n:f'<header class="site-header"><img class="site-logo" src="{LOGO}" alt="EIDF" width="112" height="112"><h1>{n}</h1>'
+    head=lambda n,with_art=False:f'<header class="site-header">{artwork if with_art else ""}<h1>{n}</h1>'
     for d in docs:
         r=rel(d); about=d['slug']=='about'
         node={'@type':'AboutPage' if about else 'ScholarlyArticle','url':URL+r,'headline':d['title'],'description':d['desc'],'inLanguage':d['lang'],'publisher':{'@id':URL+'#org'},'author':{'@type':'Person','name':d['author']} if d['author'] else {'@id':URL+'#org'}}
         if d['date']: node['datePublished']=d['date']
+        about_logo=f'<img class="about-logo" src="{LOGO}" alt="EIDF logo" width="112" height="112">' if about else ''
         cover=f'<img class="article-cover" src="{e(d["img"])}" alt="" fetchpriority="high">' if d['img'] and d['img'] not in d['body'] else ''
         meta=[]
         if d['date']: meta.append(f'<time datetime="{e(d["date"])}">{e(d["date"])}</time>')
         if d['author']: meta.append(f'<span>{e(d["author"])}</span>')
         metadata=f'<div class="article-meta">{"".join(meta)}</div>' if meta else ''
-        page(d['lang'],r,d['title']+' | EIDF',d['desc'],f'<article><h1>{e(d["title"])}</h1>{metadata}{cover}<div class="article-body">{d["body"]}</div></article>',node,{x['lang']:rel(x) for x in docs if x['slug']==d['slug']},d['img'])
+        article_class=' class="about-page"' if about else ''
+        page(d['lang'],r,d['title']+' | EIDF',d['desc'],f'<article{article_class}>{about_logo}<h1>{e(d["title"])}</h1>{metadata}{cover}<div class="article-body">{d["body"]}</div></article>',node,{x['lang']:rel(x) for x in docs if x['slug']==d['slug']},d['img'])
         write(r+'index.md',f'# {d["title"]}\n\n{d["raw"]}')
     home={'en':'en/','ar':'ar/'}
     for l,t in T.items():
@@ -209,7 +228,7 @@ def build():
             published=f'<time class="research-date" datetime="{e(d["date"])}">{e(d["date"])}</time>' if d['date'] else ''
             li+=f'<li class="research-card{" no-thumbnail" if not d["img"] else ""}" data-search="{e((d["title"]+" "+d["plain"]).casefold())}">{thumb}<div><h3><a href="{B}{rel(d)}">{e(d["title"])}</a></h3>{published}<p>{e(d["desc"])}</p></div></li>'
         status,total=SEARCH_STATUS[l]
-        main=head(N[l])
+        main=head(N[l],True)
         main+=f'<p>{e(t[5])}</p><label class="search"><span class="visually-hidden">{e(t[1])}</span><input type="search" id="q" placeholder="{e(t[1])}" autocomplete="off"></label></header><h2 class="section-title">{e(t[2])}</h2><ul class="research-list">{li}</ul><p id="n"{" hidden" if posts else ""}>{e(t[7])}</p><p class="search-status" id="search-status" role="status" aria-live="polite"></p>'
         main+=f'<script>(()=>{{const input=document.querySelector("#q"),items=[...document.querySelectorAll(".research-card")],empty=document.querySelector("#n"),status=document.querySelector("#search-status");const update=()=>{{const query=input.value.trim().toLowerCase(),visible=items.filter(item=>{{const match=item.dataset.search.includes(query);item.hidden=!match;return match}}).length;empty.hidden=visible!==0;status.textContent=query?{json.dumps(status)}.replace("{{count}}",visible).replace("{{total}}",items.length):{json.dumps(total)}.replace("{{count}}",items.length)}};input.addEventListener("input",update);update()}})()</script>'
         page(l,l+'/',N[l],t[5],main,{'@type':'CollectionPage','url':URL+l+'/','name':N[l],'inLanguage':l},home)
@@ -222,7 +241,7 @@ def build():
                 pub=f'<pubDate>{pub_dt.strftime("%a, %d %b %Y %H:%M:%S GMT")}</pubDate>'
             items+=f'<item><title>{e(d["title"])}</title><link>{URL}{rel(d)}</link><description>{e(d["desc"])}</description>{pub}{guid}</item>'
         write(l+'/rss.xml',f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{N[l]}</title><link>{URL}{l}/</link><description>{t[5]}</description>{items}</channel></rss>')
-    page('en','',N['en'],T['en'][5],head(N['en'])+f'<p><a href="{B}en/">English</a> | <a href="{B}ar/">العربية</a></p></header>',{'@type':'WebSite','url':URL,'name':N['en'],'alternateName':N['ar']},home)
+    page('en','',N['en'],T['en'][5],head(N['en'],True)+f'<p><a href="{B}en/">English</a> | <a href="{B}ar/">العربية</a></p></header>',{'@type':'WebSite','url':URL,'name':N['en'],'alternateName':N['ar']},home)
     page_dates={rel(d):d['date'] for d in docs}
     sm=''
     for r in pages:
