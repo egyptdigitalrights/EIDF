@@ -63,6 +63,14 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn("\x1b[", output)
         self.assertIn(".hero-art .ansi-", build.ansi_stylesheet())
 
+    def test_loads_legal_page_in_both_languages(self):
+        english = build.load(Path("content/legal.en.md"))
+        arabic = build.load(Path("content/legal.ar.md"))
+        self.assertEqual(english["slug"], "legal")
+        self.assertEqual(arabic["slug"], "legal")
+        self.assertIn("Legal Disclaimer", english["body"])
+        self.assertIn("الإشعار القانوني", arabic["body"])
+
 
 if __name__ == "__main__":
     unittest.main()

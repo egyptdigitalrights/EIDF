@@ -10,8 +10,8 @@ BASE_PATH=URL.split('/',3)[3]
 B='/'+BASE_PATH.strip('/')+'/' if BASE_PATH else '/'
 KEY='7f3c9a1e5b2d48c6a0e4f917d3b85c21'; O=Path('dist')
 N={'en':'Egyptian Initiative for Digital Freedom','ar':'المبادرة المصرية للحرية الرقمية'}
-T={'en':('ltr','Search the research','Research','About','العربية','Independent research and documentation on digital freedom in Egypt.','EIDF is an independent project, not affiliated with any government, party, religious or armed group, company or organisation.','No research found.'),
-'ar':('rtl','ابحث في الأبحاث','الأبحاث','من نحن','English','أبحاث وتوثيق مستقل حول الحرية الرقمية في مصر.','المبادرة مشروع مستقل، لا يتبع أي حكومة أو حزب أو جماعة دينية أو مسلحة أو شركة أو منظمة.','لا توجد أبحاث.')}
+T={'en':('ltr','Search the research','Research','About','العربية','Independent research and documentation on digital freedom in Egypt.','EIDF is an independent project, not affiliated with any government, party, religious or armed group, company or organisation.','No research found.','Legal'),
+'ar':('rtl','ابحث في الأبحاث','الأبحاث','من نحن','English','أبحاث وتوثيق مستقل حول الحرية الرقمية في مصر.','المبادرة مشروع مستقل، لا يتبع أي حكومة أو حزب أو جماعة دينية أو مسلحة أو شركة أو منظمة.','لا توجد أبحاث.','قانوني')}
 SEARCH_STATUS={'en':('Showing {count} of {total} research items.','Showing {count} research items.'),'ar':('عرض {count} من أصل {total} بحث.','عرض {count} بحث.')}
 AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
 LOGO=f'{B}assets/images/logo.png'
@@ -174,14 +174,15 @@ def write(r,s):
     f=O/r; f.parent.mkdir(parents=True,exist_ok=True); f.write_text(s,'utf-8')
 pages={}
 def page(lang,r,title,desc,main,node,alts,img=''):
-    d,_,res,about,other,_,note,_=T[lang]; o='ar' if lang=='en' else 'en'
+    d,_,res,about,other,_,note,_,legal=T[lang]; o='ar' if lang=='en' else 'en'
     org={'@type':'ResearchOrganization','@id':URL+'#org','name':N['en'],'alternateName':['EIDF',N['ar']],'url':URL,'logo':URL+'assets/images/logo.png'}
     ld=json.dumps({'@context':'https://schema.org','@graph':[org,node]},ensure_ascii=False).replace('<','\\u003c')
     al=''.join(f'<link rel="alternate" hreflang="{l}" href="{URL}{x}">' for l,x in alts.items())
     pic=full(img) if img else URL+'assets/images/logo.png'
     home_current=' aria-current="page"' if r==lang+'/' else ''
     about_current=' aria-current="page"' if r==lang+'/about/' else ''
-    nav=f'<nav class="site-nav"><a class="nav-brand" href="{B}{lang}/"><img src="{LOGO}" alt="" width="32" height="32"><span>EIDF</span></a><div class="nav-links"><a href="{B}{lang}/"{home_current}>{res}</a><a href="{B}{lang}/about/"{about_current}>{about}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></div></nav>'
+    legal_current=' aria-current="page"' if r==lang+'/legal/' else ''
+    nav=f'<nav class="site-nav"><a class="nav-brand" href="{B}{lang}/"><img src="{LOGO}" alt="" width="32" height="32"><span>EIDF</span></a><div class="nav-links"><a href="{B}{lang}/"{home_current}>{res}</a><a href="{B}{lang}/about/"{about_current}>{about}</a><a href="{B}{lang}/legal/"{legal_current}>{legal}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></div></nav>'
     write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}{ansi_stylesheet()}.ansi-art{{margin:1rem 0;padding:1rem;overflow:auto;border:1px solid var(--ln);border-radius:.65rem;background:var(--surface);color:var(--fg);font:500 .9rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4;unicode-bidi:plaintext}}</style></head><body>{nav}<main>{main}</main><footer>{note}</footer></body></html>')
     pages[r]=alts
 def build():
@@ -204,7 +205,7 @@ def build():
     for slug,languages in slugs.items():
         if slug!='about' and languages != {'en','ar'}:
             print(f'Warning: {slug} is missing a language counterpart',file=sys.stderr)
-    rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else f"/research/{d['slug']}/")
+    rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else ('/legal/' if d['slug']=='legal' else f"/research/{d['slug']}/"))
     head=lambda n,with_art=False:f'<header class="site-header">{artwork if with_art else ""}<h1>{n}</h1>'
     for d in docs:
         r=rel(d); about=d['slug']=='about'
