@@ -24,6 +24,8 @@ python validate.py
 
 The generated site is in `dist/`. Set `SITE_URL` when building for a different public URL; GitHub Pages sets it automatically in the deployment workflow.
 
+Use fenced `ansi` blocks in research Markdown for colored ASCII artwork. They support standard and bright ANSI colors, 256-color codes, and 24-bit RGB codes; escape sequences may be pasted directly or written as `\x1b[...m`.
+
 ## Rights and reuse
 
 Check permissions before reusing repository content or source code outside this project. The Arabic font is subject to the `FF-Yaseer-EULA.pdf` file in `assets/fonts/`; dependency licenses are governed by their respective packages.

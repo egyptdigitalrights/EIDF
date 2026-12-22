@@ -15,6 +15,7 @@ T={'en':('ltr','Search the research','Research','About','العربية','Indepe
 SEARCH_STATUS={'en':('Showing {count} of {total} research items.','Showing {count} research items.'),'ar':('عرض {count} من أصل {total} بحث.','عرض {count} بحث.')}
 AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
 LOGO=f'{B}assets/images/logo.png'
+ANSI_STYLES={}
 CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--surface:#fff;--fg:#282728;--muted:#696669;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#212737;--surface:#292f40;--fg:#eaedf3;--muted:#b3b8c5;--ac:#ff9b5b;--ln:#41495d}}
 *{box-sizing:border-box}body{margin:auto;max-width:52rem;padding:1rem clamp(1rem,4vw,2rem);background:var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}
@@ -28,6 +29,83 @@ article{padding-top:1.25rem}article h1{font-size:clamp(1.7rem,5vw,2.4rem);line-h
 @media(max-width:520px){body{padding-inline:1rem}.site-header{padding-top:1.25rem}.site-logo{width:96px;height:96px}.research-card{grid-template-columns:6rem minmax(0,1fr);gap:.75rem;padding:.65rem}.research-card h3{font-size:1rem}.research-card p{font-size:.88rem}.article-meta{gap:.15rem .75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 '''
+
+ANSI_RE=re.compile(r'(?:\x1b|\\x1b|\\033)\[([0-9;]*)m')
+ANSI_BASE_COLORS=('000000','aa0000','00aa00','aa5500','0000aa','aa00aa','00aaaa','aaaaaa')
+
+def ansi_color(code):
+    if code<8:
+        return '#'+ANSI_BASE_COLORS[code]
+    if code<16:
+        colors=('555555','ff5555','55ff55','ffff55','5555ff','ff55ff','55ffff','ffffff')
+        return '#'+colors[code-8]
+    if code<232:
+        n=code-16
+        levels=(0,95,135,175,215,255)
+        return '#{:02x}{:02x}{:02x}'.format(levels[n//36],levels[(n//6)%6],levels[n%6])
+    value=8+(code-232)*10
+    return '#{:02x}{:02x}{:02x}'.format(value,value,value)
+
+def ansi_state_class(foreground,background,bold):
+    if foreground is None and background is None and not bold:
+        return ''
+    key=(foreground,background,bold)
+    if key not in ANSI_STYLES:
+        name=f'ansi-{len(ANSI_STYLES)}'
+        rules=[]
+        if foreground: rules.append(f'color:{foreground}')
+        if background: rules.append(f'background-color:{background}')
+        if bold: rules.append('font-weight:700')
+        ANSI_STYLES[key]=(name,';'.join(rules))
+    return ANSI_STYLES[key][0]
+
+def render_ansi(text):
+    text=text.replace('\r\n','\n').replace('\r','\n')
+    foreground=background=None
+    bold=False
+    output=[]
+    cursor=0
+    active=''
+
+    def append_segment(segment):
+        if not segment: return
+        safe=e(segment)
+        output.append(f'<span class="{active}">{safe}</span>' if active else safe)
+
+    for match in ANSI_RE.finditer(text):
+        append_segment(text[cursor:match.start()])
+        codes=[int(code or '0') for code in match.group(1).split(';')]
+        i=0
+        while i<len(codes):
+            code=codes[i]
+            if code==0: foreground=background=None; bold=False
+            elif code==1: bold=True
+            elif code==22: bold=False
+            elif code==39: foreground=None
+            elif code==49: background=None
+            elif 30<=code<=37: foreground=ansi_color(code-30)
+            elif 40<=code<=47: background=ansi_color(code-40)
+            elif 90<=code<=97: foreground=ansi_color(code-90+8)
+            elif 100<=code<=107: background=ansi_color(code-100+8)
+            elif code in (38,48) and i+1<len(codes):
+                is_foreground=code==38
+                mode=codes[i+1]
+                color=None
+                if mode==5 and i+2<len(codes) and 0<=codes[i+2]<=255:
+                    color=ansi_color(codes[i+2]); i+=2
+                elif mode==2 and i+4<len(codes) and all(0<=c<=255 for c in codes[i+2:i+5]):
+                    color='#{:02x}{:02x}{:02x}'.format(*codes[i+2:i+5]); i+=4
+                if color:
+                    if is_foreground: foreground=color
+                    else: background=color
+            i+=1
+        active=ansi_state_class(foreground,background,bold)
+        cursor=match.end()
+    append_segment(text[cursor:])
+    return ''.join(output)
+
+def ansi_stylesheet():
+    return ''.join(f'.ansi-art .{name}{{{rules}}}' for name,rules in ANSI_STYLES.values())
 def load(p):
     slug,lang=p.stem.rsplit('.',1); s=p.read_text('utf-8-sig'); m={}
     h=re.match(r'---\s*\n(.*?)\n---\s*\n',s,re.S)
@@ -35,9 +113,18 @@ def load(p):
         for l in h[1].splitlines():
             k,_,v=l.partition(':'); m[k.strip()]=v.strip().strip('"')
         s=s[h.end():]
+    ansi_blocks=[]
+    def replace_ansi_block(match):
+        marker=f'EIDFANSIBLOCK{len(ansi_blocks)}TOKEN'
+        ansi_blocks.append(f'<pre class="ansi-art">{render_ansi(match.group(1))}</pre>')
+        return '\n\n'+marker+'\n\n'
+    s=re.sub(r'^```ansi[ \t]*\r?\n(.*?)^```[ \t]*$',replace_ansi_block,s,flags=re.M|re.S|re.I)
     body=markdown.markdown(s,extensions=['extra','toc'])
+    for index,block in enumerate(ansi_blocks):
+        marker=f'EIDFANSIBLOCK{index}TOKEN'
+        body=body.replace(f'<p>{marker}</p>',block)
     body=re.sub(r'src="(?:\./)?images/',f'src="{B}images/',body)
-    body=bleach.clean(body,tags={'h1','h2','h3','h4','h5','h6','p','br','hr','strong','b','em','i','u','s','del','blockquote','pre','code','ul','ol','li','a','img','table','thead','tbody','tfoot','tr','th','td','caption','details','summary','sup','sub','dl','dt','dd','abbr'},attributes={'*':['id','class','title'],'a':['href','title','rel'],'img':['src','alt','title','width','height','loading'],'th':['align','colspan','rowspan'],'td':['align','colspan','rowspan'],'abbr':['title']},protocols={'http','https','mailto'},strip=True)
+    body=bleach.clean(body,tags={'h1','h2','h3','h4','h5','h6','p','br','hr','strong','b','em','i','u','s','del','blockquote','pre','code','ul','ol','li','a','img','table','thead','tbody','tfoot','tr','th','td','caption','details','summary','sup','sub','dl','dt','dd','abbr','span'},attributes={'*':['id','class','title'],'a':['href','title','rel'],'img':['src','alt','title','width','height','loading'],'th':['align','colspan','rowspan'],'td':['align','colspan','rowspan'],'abbr':['title']},protocols={'http','https','mailto'},strip=True)
     plain=' '.join(re.sub('<[^>]+>',' ',body).split())
     i=m.get('image',''); f=re.search(r'<img[^>]+src="([^"]+)"',body)
     i=(i if i.startswith('http') else B+i) if i else (f[1] if f else '')
@@ -66,7 +153,7 @@ def page(lang,r,title,desc,main,node,alts,img=''):
     ld=json.dumps({'@context':'https://schema.org','@graph':[org,node]},ensure_ascii=False).replace('<','\\u003c')
     al=''.join(f'<link rel="alternate" hreflang="{l}" href="{URL}{x}">' for l,x in alts.items())
     pic=full(img) if img else URL+'assets/images/logo.png'
-    write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}</style></head><body><nav><a href="{B}{lang}/">{res}</a><a href="{B}{lang}/about/">{about}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></nav><main>{main}</main><footer>{note}</footer></body></html>')
+    write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}{ansi_stylesheet()}.ansi-art{{margin:1rem 0;padding:1rem;overflow:auto;border:1px solid var(--ln);border-radius:.65rem;background:var(--surface);color:var(--fg);font:500 .9rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4;unicode-bidi:plaintext}}</style></head><body><nav><a href="{B}{lang}/">{res}</a><a href="{B}{lang}/about/">{about}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></nav><main>{main}</main><footer>{note}</footer></body></html>')
     pages[r]=alts
 def build():
     shutil.rmtree(O,ignore_errors=True); O.mkdir()

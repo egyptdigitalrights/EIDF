@@ -34,6 +34,28 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("<script>", document["body"])
             self.assertIn("<strong>Safe</strong>", document["body"])
 
+    def test_load_renders_ansi_art_with_escaped_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            page = Path(directory) / "sample.en.md"
+            page.write_text(
+                "---\ntitle: Sample\ndescription: Description\n---\n"
+                "```ansi\n\\x1b[31m<red>\\x1b[0m plain\n```\n",
+                "utf-8",
+            )
+            document = build.load(page)
+            self.assertIn('<pre class="ansi-art">', document["body"])
+            self.assertIn("color:#aa0000", build.ansi_stylesheet())
+            self.assertIn("&lt;red&gt;", document["body"])
+            self.assertNotIn("\\x1b", document["body"])
+            self.assertIn(" plain", document["body"])
+
+    def test_render_ansi_supports_256_and_truecolor(self):
+        output = build.render_ansi("\x1b[38;5;196mred\x1b[48;2;1;2;3mblock")
+        self.assertIn("color:#ff0000", build.ansi_stylesheet())
+        self.assertIn("background-color:#010203", build.ansi_stylesheet())
+        self.assertIn(">red</span>", output)
+        self.assertIn(">block</span>", output)
+
 
 if __name__ == "__main__":
     unittest.main()
