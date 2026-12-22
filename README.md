@@ -4,7 +4,7 @@ The Egyptian Initiative for Digital Freedom (EIDF) is an independent research an
 
 ## Repository layout
 
-- `assets/fonts/` contains the Arabic fonts, the bundled Inter variable font, and their licenses.
+- `assets/fonts/` contains the bundled Inter variable font and its license. The Arabic font, Cairo, is downloaded from a pinned, checksum-verified npm package during the build and served from the site itself, so visitors make no third-party font requests.
 - `assets/images/logo.png` is the site logo.
 - `content/` contains English and Arabic Markdown pages. Put article images in `content/images/`; `content/ascii-art.ans` is the colored landing-page hero.
 - `build.py` generates the static site in `dist/`.
@@ -28,4 +28,4 @@ Use fenced `ansi` blocks in research Markdown for colored ASCII artwork. They su
 
 ## Rights and reuse
 
-Check permissions before reusing repository content or source code outside this project. The Arabic font is subject to the `FF-Yaseer-EULA.pdf` file in `assets/fonts/`; dependency licenses are governed by their respective packages.
+Check permissions before reusing repository content or source code outside this project. Cairo and Inter are licensed under the SIL Open Font License; dependency licenses are governed by their respective packages.

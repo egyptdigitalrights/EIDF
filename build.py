@@ -1,4 +1,4 @@
-import os,re,json,shutil,sys,hashlib,urllib.request
+import os,re,json,shutil,sys,hashlib,urllib.request,base64,io,tarfile
 from datetime import date, datetime, timezone
 from html import escape as e
 from pathlib import Path
@@ -15,12 +15,16 @@ T={'en':('ltr','Search the research','Research','About','العربية','Indepe
 }
 NAV_CONTACT={'en':'Contact','ar':'تواصل معنا'}
 SEARCH_STATUS={'en':('Showing {count} of {total} research items.','Showing {count} research items.'),'ar':('عرض {count} من أصل {total} بحث.','عرض {count} بحث.')}
-AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
+AR='unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC'
+# Cairo (OFL) is fetched once at build time, checksum-verified, and served from this site.
+CAIRO_URL='https://registry.npmjs.org/@fontsource-variable/cairo/-/cairo-5.3.1.tgz'
+CAIRO_SHA512='OK1b4jHy0QU2Wuf/+BvO2rMjQjU9cXiiAq1D0tYewk6IS8ryLhbZf4JO8kbOQVu1DY34TcW9M90KTHk2e1DlMA=='
+CAIRO=f'{B}assets/fonts/cairo-arabic.woff2'
 LOGO=f'{B}assets/images/logo.png'
 INTER=f'{B}assets/fonts/inter-variable.woff2'
 ANSI_STYLES={}
-CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}@font-face{{font-family:Inter;src:url({INTER}) format("woff2");font-weight:100 900;font-display:swap}}'+''':root{--bg:#111720;--surface:#171f2a;--surface-raised:#1d2734;--fg:#e5eaf0;--muted:#9ba8b7;--ac:#f0a35f;--terminal:#8fc9a8;--ln:#2d3948;color-scheme:dark}
-*{box-sizing:border-box}body{margin:auto;max-width:56rem;padding:1rem clamp(1rem,4vw,2rem);background:radial-gradient(ellipse at 50% 0,rgba(43,65,84,.2),transparent 38rem),var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}
+CSS=f'@font-face{{font-family:Cairo;src:url({CAIRO}) format("woff2");font-weight:200 1000;font-display:swap;{AR}}}@font-face{{font-family:Inter;src:url({INTER}) format("woff2");font-weight:100 900;font-display:swap}}'+''':root{--bg:#111720;--surface:#171f2a;--surface-raised:#1d2734;--fg:#e5eaf0;--muted:#9ba8b7;--ac:#f0a35f;--terminal:#8fc9a8;--ln:#2d3948;color-scheme:dark}
+*{box-sizing:border-box}body{margin:auto;max-width:56rem;padding:1rem clamp(1rem,4vw,2rem);background:radial-gradient(ellipse at 50% 0,rgba(43,65,84,.2),transparent 38rem),var(--bg);color:var(--fg);font:1.05rem/1.75 Cairo,system-ui,sans-serif}
 a{color:inherit;text-decoration-thickness:.08em;text-underline-offset:.22em}a:hover{color:var(--ac)}:focus-visible{outline:3px solid var(--terminal);outline-offset:3px}
 .site-nav{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.55rem .7rem;border:1px solid var(--ln);border-radius:.8rem;background:rgba(23,31,42,.94)}
 .nav-brand{display:inline-flex;align-items:center;gap:.6rem;font:700 .95rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-decoration:none}
@@ -39,7 +43,7 @@ header{text-align:center}.site-header{padding:1.75rem 0 1.25rem}.site-header h1{
 article{padding-top:1.25rem}article h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.3;margin:.35rem 0 .75rem}article h2{margin-top:2rem;font-size:1.45rem;line-height:1.4}article h3{margin-top:1.5rem;font-size:1.2rem}.article-meta{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0 0 1.25rem;padding-bottom:.8rem;border-bottom:1px solid var(--ln);color:var(--muted);font-size:.92rem}.article-cover{display:block;width:100%;max-height:28rem;object-fit:cover;border-radius:.75rem;margin:1rem 0 1.5rem}article img{height:auto}article blockquote{margin:1.25rem 0;padding:.25rem 1rem;border-inline-start:3px solid var(--ac);color:var(--muted)}article a{overflow-wrap:anywhere}pre,table{display:block;overflow:auto}footer{font-size:.9rem;color:var(--muted);margin-top:3rem;padding:1.25rem 0;border-top:1px solid var(--ln)}
 @media(max-width:520px){body{padding-inline:1rem}.site-nav{align-items:flex-start}.nav-brand{gap:.4rem}.nav-links{justify-content:flex-end;gap:.1rem}.nav-links a{padding:.35rem .45rem;font-size:.84rem}.site-header{padding-top:1.25rem}.research-card{grid-template-columns:6rem minmax(0,1fr);gap:.75rem;padding:.65rem}.research-card h3{font-size:1rem}.research-card p{font-size:.88rem}.article-meta{gap:.15rem .75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-html[lang="en"] body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1.02rem;line-height:1.72;letter-spacing:-.012em}
+html[lang="en"] body{font-family:Inter,Cairo,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1.02rem;line-height:1.72;letter-spacing:-.012em}
 html[lang="en"] .nav-brand,html[lang="en"] .hero-frame-bar,html[lang="en"] .hero-art{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 html[lang="en"] .site-header h1,html[lang="en"] article h1{letter-spacing:-.04em;font-weight:750}
 html[lang="en"] .site-header h1{font-size:clamp(1.65rem,5vw,2.2rem)}
@@ -188,10 +192,19 @@ def page(lang,r,title,desc,main,node,alts,img=''):
     nav=f'<nav class="site-nav"><a class="nav-brand" href="{B}{lang}/"><img src="{LOGO}" alt="" width="32" height="32"><span>EIDF</span></a><div class="nav-links"><a href="{B}{lang}/"{home_current}>{res}</a><a href="{B}{lang}/about/"{about_current}>{about}</a><a href="{B}{lang}/legal/"{legal_current}>{legal}</a><a href="{B}{lang}/contact/"{contact_current}>{NAV_CONTACT[lang]}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></div></nav>'
     write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}{ansi_stylesheet()}.ansi-art{{margin:1rem 0;padding:1rem;overflow:auto;border:1px solid var(--ln);border-radius:.65rem;background:var(--surface);color:var(--fg);font:500 .9rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4;unicode-bidi:plaintext}}</style></head><body>{nav}<main>{main}</main><footer>{note}</footer></body></html>')
     pages[r]=alts
+def fetch_cairo(dest):
+    cache=Path('.cache/cairo-5.3.1.tgz')
+    data=cache.read_bytes() if cache.exists() else urllib.request.urlopen(CAIRO_URL,timeout=60).read()
+    if base64.b64encode(hashlib.sha512(data).digest()).decode()!=CAIRO_SHA512: raise ValueError('Cairo font checksum mismatch')
+    cache.parent.mkdir(exist_ok=True); cache.write_bytes(data)
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        for name,out in (('package/files/cairo-arabic-wght-normal.woff2','cairo-arabic.woff2'),('package/LICENSE','Cairo-OFL.txt')):
+            (dest/out).write_bytes(tar.extractfile(name).read())
 def build():
     shutil.rmtree(O,ignore_errors=True); O.mkdir()
     (O/'assets/fonts').mkdir(parents=True)
-    for f in ('arabic-regular.otf','arabic-bold.otf','inter-variable.woff2'): shutil.copy(Path('assets/fonts')/f,O/'assets/fonts'/f)
+    for f in ('inter-variable.woff2',): shutil.copy(Path('assets/fonts')/f,O/'assets/fonts'/f)
+    fetch_cairo(O/'assets/fonts')
     logo=O/'assets/images/logo.png'; logo.parent.mkdir(parents=True)
     Image.open('assets/images/logo.png').resize((512,512)).save(logo)
     if Path('content/images').is_dir(): shutil.copytree('content/images',O/'images')

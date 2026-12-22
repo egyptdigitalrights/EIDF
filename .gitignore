@@ -3,3 +3,4 @@ __pycache__/
 /dist/
 /old.json
 .venv/
+/.cache/
