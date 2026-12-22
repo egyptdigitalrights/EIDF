@@ -71,6 +71,16 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Legal Disclaimer", english["body"])
         self.assertIn("الإشعار القانوني", arabic["body"])
 
+    def test_contact_and_about_content_are_available_in_both_languages(self):
+        english_contact = build.load(Path("content/contact.en.md"))
+        arabic_contact = build.load(Path("content/contact.ar.md"))
+        english_about = build.load(Path("content/about.en.md"))
+        arabic_about = build.load(Path("content/about.ar.md"))
+        self.assertIn("egyptdigitalrights.cymbal152@passinbox.com", english_contact["body"])
+        self.assertIn("egyptdigitalrights.cymbal152@passinbox.com", arabic_contact["body"])
+        self.assertIn("How we research", english_about["body"])
+        self.assertIn("منهجنا البحثي", arabic_about["body"])
+
 
 if __name__ == "__main__":
     unittest.main()

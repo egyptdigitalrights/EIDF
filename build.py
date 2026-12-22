@@ -11,7 +11,9 @@ B='/'+BASE_PATH.strip('/')+'/' if BASE_PATH else '/'
 KEY='7f3c9a1e5b2d48c6a0e4f917d3b85c21'; O=Path('dist')
 N={'en':'Egyptian Initiative for Digital Freedom','ar':'المبادرة المصرية للحرية الرقمية'}
 T={'en':('ltr','Search the research','Research','About','العربية','Independent research and documentation on digital freedom in Egypt.','EIDF is an independent project, not affiliated with any government, party, religious or armed group, company or organisation.','No research found.','Legal'),
-'ar':('rtl','ابحث في الأبحاث','الأبحاث','من نحن','English','أبحاث وتوثيق مستقل حول الحرية الرقمية في مصر.','المبادرة مشروع مستقل، لا يتبع أي حكومة أو حزب أو جماعة دينية أو مسلحة أو شركة أو منظمة.','لا توجد أبحاث.','قانوني')}
+'ar':('rtl','ابحث في الأبحاث','الأبحاث','من نحن','English','أبحاث وتوثيق مستقل حول الحرية الرقمية في مصر.','المبادرة مشروع مستقل، لا يتبع أي حكومة أو حزب أو جماعة دينية أو مسلحة أو شركة أو منظمة.','لا توجد أبحاث.','قانوني'),
+}
+NAV_CONTACT={'en':'Contact','ar':'تواصل معنا'}
 SEARCH_STATUS={'en':('Showing {count} of {total} research items.','Showing {count} research items.'),'ar':('عرض {count} من أصل {total} بحث.','عرض {count} بحث.')}
 AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
 LOGO=f'{B}assets/images/logo.png'
@@ -182,7 +184,8 @@ def page(lang,r,title,desc,main,node,alts,img=''):
     home_current=' aria-current="page"' if r==lang+'/' else ''
     about_current=' aria-current="page"' if r==lang+'/about/' else ''
     legal_current=' aria-current="page"' if r==lang+'/legal/' else ''
-    nav=f'<nav class="site-nav"><a class="nav-brand" href="{B}{lang}/"><img src="{LOGO}" alt="" width="32" height="32"><span>EIDF</span></a><div class="nav-links"><a href="{B}{lang}/"{home_current}>{res}</a><a href="{B}{lang}/about/"{about_current}>{about}</a><a href="{B}{lang}/legal/"{legal_current}>{legal}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></div></nav>'
+    contact_current=' aria-current="page"' if r==lang+'/contact/' else ''
+    nav=f'<nav class="site-nav"><a class="nav-brand" href="{B}{lang}/"><img src="{LOGO}" alt="" width="32" height="32"><span>EIDF</span></a><div class="nav-links"><a href="{B}{lang}/"{home_current}>{res}</a><a href="{B}{lang}/about/"{about_current}>{about}</a><a href="{B}{lang}/legal/"{legal_current}>{legal}</a><a href="{B}{lang}/contact/"{contact_current}>{NAV_CONTACT[lang]}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></div></nav>'
     write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}{ansi_stylesheet()}.ansi-art{{margin:1rem 0;padding:1rem;overflow:auto;border:1px solid var(--ln);border-radius:.65rem;background:var(--surface);color:var(--fg);font:500 .9rem/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4;unicode-bidi:plaintext}}</style></head><body>{nav}<main>{main}</main><footer>{note}</footer></body></html>')
     pages[r]=alts
 def build():
@@ -205,11 +208,12 @@ def build():
     for slug,languages in slugs.items():
         if slug!='about' and languages != {'en','ar'}:
             print(f'Warning: {slug} is missing a language counterpart',file=sys.stderr)
-    rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else ('/legal/' if d['slug']=='legal' else f"/research/{d['slug']}/"))
+    rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else ('/legal/' if d['slug']=='legal' else ('/contact/' if d['slug']=='contact' else f"/research/{d['slug']}/")))
     head=lambda n,with_art=False:f'<header class="site-header">{artwork if with_art else ""}<h1>{n}</h1>'
     for d in docs:
         r=rel(d); about=d['slug']=='about'
-        node={'@type':'AboutPage' if about else 'ScholarlyArticle','url':URL+r,'headline':d['title'],'description':d['desc'],'inLanguage':d['lang'],'publisher':{'@id':URL+'#org'},'author':{'@type':'Person','name':d['author']} if d['author'] else {'@id':URL+'#org'}}
+        page_type={'about':'AboutPage','contact':'ContactPage','legal':'WebPage'}.get(d['slug'],'ScholarlyArticle')
+        node={'@type':page_type,'url':URL+r,'headline':d['title'],'description':d['desc'],'inLanguage':d['lang'],'publisher':{'@id':URL+'#org'},'author':{'@type':'Person','name':d['author']} if d['author'] else {'@id':URL+'#org'}}
         if d['date']: node['datePublished']=d['date']
         about_logo=f'<img class="about-logo" src="{LOGO}" alt="EIDF logo" width="112" height="112">' if about else ''
         cover=f'<img class="article-cover" src="{e(d["img"])}" alt="" fetchpriority="high">' if d['img'] and d['img'] not in d['body'] else ''
@@ -222,7 +226,7 @@ def build():
         write(r+'index.md',f'# {d["title"]}\n\n{d["raw"]}')
     home={'en':'en/','ar':'ar/'}
     for l,t in T.items():
-        posts=sorted((d for d in docs if d['lang']==l and d['slug']!='about'),key=lambda d:d['date'],reverse=True)
+        posts=sorted((d for d in docs if d['lang']==l and d['slug'] not in {'about','legal','contact'}),key=lambda d:d['date'],reverse=True)
         li=''
         for d in posts:
             thumb=f'<a class="research-thumb" href="{B}{rel(d)}" tabindex="-1" aria-hidden="true"><img src="{e(d["img"])}" alt="" loading="lazy"></a>' if d['img'] else ''
