@@ -4,12 +4,15 @@ from pathlib import Path
 import markdown
 from PIL import Image
 URL=(os.environ.get('SITE_URL') or 'https://egyptdigitalrights.github.io/EIDF').rstrip('/')+'/'
-B='/'+URL.split('/',3)[3]; KEY='7f3c9a1e5b2d48c6a0e4f917d3b85c21'; O=Path('dist')
+BASE_PATH=URL.split('/',3)[3]
+B='/'+BASE_PATH.strip('/')+'/' if BASE_PATH else '/'
+KEY='7f3c9a1e5b2d48c6a0e4f917d3b85c21'; O=Path('dist')
 N={'en':'Egyptian Initiative for Digital Freedom','ar':'المبادرة المصرية للحرية الرقمية'}
 T={'en':('ltr','Search the research','Research','About','العربية','Independent research and documentation on digital freedom in Egypt.','EIDF is an independent project, not affiliated with any government, party, religious or armed group, company or organisation.','No research found.'),
 'ar':('rtl','ابحث في الأبحاث','الأبحاث','من نحن','English','أبحاث وتوثيق مستقل حول الحرية الرقمية في مصر.','المبادرة مشروع مستقل، لا يتبع أي حكومة أو حزب أو جماعة دينية أو مسلحة أو شركة أو منظمة.','لا توجد أبحاث.')}
 AR='unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF'
-CSS=f'@font-face{{font-family:Arabic;src:url({B}arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}arabic-bold.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--fg:#282728;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#212737;--fg:#eaedf3;--ac:#ff8a3d;--ln:#3a4258}}
+LOGO=f'{B}assets/images/logo.png'
+CSS=f'@font-face{{font-family:Arabic;src:url({B}assets/fonts/arabic-regular.otf);font-display:swap;{AR}}}@font-face{{font-family:Arabic;font-weight:700;src:url({B}assets/fonts/arabic-bold.otf);font-display:swap;{AR}}}'+''':root{--bg:#fdfdfd;--fg:#282728;--ac:#b34400;--ln:#e6e3e1;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#212737;--fg:#eaedf3;--ac:#ff8a3d;--ln:#3a4258}}
 body{margin:auto;max-width:46rem;padding:1rem;background:var(--bg);color:var(--fg);font:1.05rem/1.75 Arabic,system-ui,sans-serif}a{color:inherit;text-decoration:underline dashed;text-underline-offset:.3em}a:hover,h2 a{color:var(--ac)}nav{display:flex;gap:1rem;justify-content:flex-end}header{text-align:center}
 input{box-sizing:border-box;width:100%;padding:.8rem;font:inherit;background:none;color:inherit;border:1px solid var(--ln);border-radius:.4rem}ul.p{list-style:none;padding:0}.p li{display:flex;gap:1rem;border-bottom:1px solid var(--ln);padding:1rem 0}.p li[hidden]{display:none}.p img{width:7rem;height:5rem;object-fit:cover}h2{font-size:1.2rem}img{max-width:100%}article img{height:auto}pre,table{display:block;overflow:auto}footer{font-size:.9rem;margin-top:3rem}'''
 def load(p):
@@ -30,20 +33,22 @@ def write(r,s):
 pages={}
 def page(lang,r,title,desc,main,node,alts,img=''):
     d,_,res,about,other,_,note,_=T[lang]; o='ar' if lang=='en' else 'en'
-    org={'@type':'ResearchOrganization','@id':URL+'#org','name':N['en'],'alternateName':['EIDF',N['ar']],'url':URL,'logo':URL+'logo.png'}
+    org={'@type':'ResearchOrganization','@id':URL+'#org','name':N['en'],'alternateName':['EIDF',N['ar']],'url':URL,'logo':URL+'assets/images/logo.png'}
     ld=json.dumps({'@context':'https://schema.org','@graph':[org,node]},ensure_ascii=False).replace('<','\\u003c')
     al=''.join(f'<link rel="alternate" hreflang="{l}" href="{URL}{x}">' for l,x in alts.items())
-    pic=full(img) if img else URL+'logo.png'
-    write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{B}logo.png"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}</style></head><body><nav><a href="{B}{lang}/">{res}</a><a href="{B}{lang}/about/">{about}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></nav><main>{main}</main><footer>{note}</footer></body></html>')
+    pic=full(img) if img else URL+'assets/images/logo.png'
+    write(r+'index.html',f'<!doctype html><html lang="{lang}" dir="{d}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="max-image-preview:large,max-snippet:-1"><link rel="canonical" href="{URL}{r}">{al}<link rel="icon" href="{LOGO}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{URL}{r}"><meta property="og:image" content="{e(pic)}"><script type="application/ld+json">{ld}</script><style>{CSS}</style></head><body><nav><a href="{B}{lang}/">{res}</a><a href="{B}{lang}/about/">{about}</a><a href="{B}{alts.get(o,o+"/")}" lang="{o}">{other}</a></nav><main>{main}</main><footer>{note}</footer></body></html>')
     pages[r]=alts
 def build():
     shutil.rmtree(O,ignore_errors=True); O.mkdir()
-    for f in ('arabic-regular.otf','arabic-bold.otf'): shutil.copy(f,O/f)
-    Image.open('932c5ddb-3915-4e83-ad06-b5c828b234d6.png').resize((512,512)).save(O/'logo.png')
+    (O/'assets/fonts').mkdir(parents=True)
+    for f in ('arabic-regular.otf','arabic-bold.otf'): shutil.copy(Path('assets/fonts')/f,O/'assets/fonts'/f)
+    logo=O/'assets/images/logo.png'; logo.parent.mkdir(parents=True)
+    Image.open('assets/images/logo.png').resize((512,512)).save(logo)
     if Path('content/images').is_dir(): shutil.copytree('content/images',O/'images')
     docs=[d for d in (load(p) for p in sorted(Path('content').glob('*.*.md')) if p.name[0]!='_') if not d['draft']]
     rel=lambda d:d['lang']+('/about/' if d['slug']=='about' else f"/research/{d['slug']}/")
-    head=lambda n:f'<header><img src="{B}logo.png" alt="EIDF" width="144" height="144"><h1>{n}</h1>'
+    head=lambda n:f'<header><img src="{LOGO}" alt="EIDF" width="144" height="144"><h1>{n}</h1>'
     for d in docs:
         r=rel(d); about=d['slug']=='about'
         node={'@type':'AboutPage' if about else 'ScholarlyArticle','url':URL+r,'headline':d['title'],'description':d['desc'],'inLanguage':d['lang'],'publisher':{'@id':URL+'#org'},'author':{'@type':'Person','name':d['author']} if d['author'] else {'@id':URL+'#org'}}
