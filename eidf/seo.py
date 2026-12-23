@@ -81,32 +81,48 @@ def alternate_links(site_url, alternatives):
 
 
 def write_feeds(output, documents, route_for, site_url, introductions):
-    for lang in ("en", "ar"):
-        posts = sorted(
-            (document for document in documents if document.kind == "research" and document.lang == lang),
-            key=lambda document: document.date,
-            reverse=True,
-        )
+    def write_feed(path, posts, title, channel_link, description, language=""):
+        posts = sorted(posts, key=lambda document: document.date or "", reverse=True)
         items = []
         for document in posts:
-            link = canonical(site_url, route_for(document))
+            item_link = canonical(site_url, route_for(document))
             published = ""
             if document.date:
                 timestamp = datetime.strptime(document.date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
                 published = f"<pubDate>{timestamp.strftime('%a, %d %b %Y %H:%M:%S GMT')}</pubDate>"
             items.append(
-                f"<item><title>{escape(document.title)}</title><link>{escape(link)}</link>"
+                f"<item><title>{escape(document.title)}</title><link>{escape(item_link)}</link>"
                 f"<description>{escape(document.description)}</description>{published}"
-                f"<guid>{escape(link)}</guid></item>"
+                f"<guid>{escape(item_link)}</guid></item>"
             )
         rss = (
             '<?xml version="1.0" encoding="UTF-8"?>'
-            f'<rss version="2.0"><channel><title>{escape(introductions[lang][0])}</title>'
-            f'<link>{escape(canonical(site_url, lang + "/"))}</link>'
-            f'<description>{escape(introductions[lang][1])}</description>'
+            f'<rss version="2.0"><channel><title>{escape(title)}</title>'
+            f'<link>{escape(channel_link)}</link>'
+            f'<description>{escape(description)}</description>{language}'
             f'{"".join(items)}</channel></rss>'
         )
-        (output / lang / "rss.xml").write_text(rss, "utf-8")
+        target = output / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rss, "utf-8")
+
+    research = [document for document in documents if document.kind == "research"]
+    for lang in ("en", "ar"):
+        write_feed(
+            f"{lang}/rss.xml",
+            (document for document in research if document.lang == lang),
+            introductions[lang][0],
+            canonical(site_url, lang + "/"),
+            introductions[lang][1],
+            f"<language>{lang}</language>",
+        )
+    write_feed(
+        "rss.xml",
+        research,
+        introductions["en"][0] + " - Research",
+        site_url,
+        introductions["en"][1],
+    )
 
 
 def write_site_metadata(output, documents, routes, route_for, site_url, introductions, key):

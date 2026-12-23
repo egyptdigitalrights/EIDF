@@ -94,7 +94,7 @@ def check_html_files(errors):
 
 
 def check_xml_files(errors):
-    for name in ("sitemap.xml",):
+    for name in ("sitemap.xml", "rss.xml"):
         path = ROOT / name
         if not path.exists():
             errors.append(f"missing {path}")
@@ -108,6 +108,11 @@ def check_xml_files(errors):
             ET.parse(path)
         except ET.ParseError as exc:
             errors.append(f"{path}: invalid XML: {exc}")
+    robots = ROOT / "robots.txt"
+    if not robots.exists():
+        errors.append(f"missing {robots}")
+    elif f"Sitemap: {SITE_URL}/sitemap.xml" not in robots.read_text("utf-8"):
+        errors.append(f"{robots}: missing sitemap declaration")
 
 
 def main():

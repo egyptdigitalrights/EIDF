@@ -10,6 +10,7 @@ The Egyptian Initiative for Digital Freedom (EIDF) is an independent research an
 - `theme/static/` contains the self-hosted CSS, minimal search JavaScript, Inter and Cairo fonts, logo, and ANSI hero artwork. Visitors make no third-party font or script requests.
 - `eidf/` contains Markdown loading/validation, rendering, SEO/feed generation, ANSI formatting, and IndexNow submission.
 - `build.py` generates the static site in `dist/`; `build.py ping` submits changed URLs to IndexNow.
+- The generated site includes `robots.txt`, `sitemap.xml`, and combined plus English and Arabic RSS feeds (`rss.xml`, `en/rss.xml`, and `ar/rss.xml`).
 - `.github/workflows/pages.yml` builds and deploys the site to GitHub Pages.
 
 ## Build locally

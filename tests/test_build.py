@@ -2,11 +2,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+from xml.etree import ElementTree as ET
 
 from eidf.ansi import render_ansi, stylesheet
 from eidf.content import discover, load
 from eidf import render
+from eidf.indexnow import ping
 
 
 class BuildTests(unittest.TestCase):
@@ -104,6 +106,17 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(schema["@graph"][-1]["image"], "https://egyptdigitalrights.github.io/assets/research/first-study/images/cover.jpg")
             self.assertIn("workTranslation", schema["@graph"][-1])
             self.assertIn("translationOfWork", ar)
+            combined_feed = ET.parse(output / "rss.xml").getroot().find("channel")
+            english_feed = ET.parse(output / "en/rss.xml").getroot().find("channel")
+            self.assertEqual(combined_feed.findtext("link"), "https://egyptdigitalrights.github.io/")
+            self.assertEqual(
+                {item.findtext("title") for item in combined_feed.findall("item")},
+                {"First study", "الدراسة الأولى"},
+            )
+            self.assertEqual(
+                [item.findtext("title") for item in english_feed.findall("item")],
+                ["First study"],
+            )
 
     def test_current_site_build_keeps_urls_and_static_search(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -123,12 +136,54 @@ class BuildTests(unittest.TestCase):
             self.assertIn('class="language-switch"', english)
             self.assertIn("© ", root)
             self.assertIn("assets/js/search.js", root)
+            self.assertIn('type="application/rss+xml"', root)
+            self.assertIn('href="/rss.xml"', root)
             about = (output / "en/about/index.html").read_text("utf-8")
             self.assertNotIn('<script src=', about)
+            self.assertIn('href="/en/rss.xml"', about)
+            self.assertTrue((output / "robots.txt").is_file())
+            self.assertTrue((output / "sitemap.xml").is_file())
+            self.assertTrue((output / "rss.xml").is_file())
+            self.assertTrue((output / "en/rss.xml").is_file())
+            self.assertTrue((output / "ar/rss.xml").is_file())
+            self.assertIn("Sitemap: https://egyptdigitalrights.github.io/sitemap.xml", (output / "robots.txt").read_text("utf-8"))
+            self.assertIn("https://egyptdigitalrights.github.io/", (output / "rss.xml").read_text("utf-8"))
+            self.assertIn("https://egyptdigitalrights.github.io/en/", (output / "en/rss.xml").read_text("utf-8"))
             self.assertEqual(
                 (output / "7f3c9a1e5b2d48c6a0e4f917d3b85c21.txt").read_text("utf-8"),
                 "7f3c9a1e5b2d48c6a0e4f917d3b85c21",
             )
+
+    def test_indexnow_submits_only_changed_urls_on_site_origin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            (output / "hashes.json").write_text(json.dumps({
+                "https://egyptdigitalrights.github.io/en/": "new",
+                "https://egyptdigitalrights.github.io.evil/en/": "new",
+            }), "utf-8")
+            old_path = output / "old.json"
+            old_path.write_text(json.dumps({
+                "https://egyptdigitalrights.github.io/en/": "old",
+            }), "utf-8")
+            response = MagicMock()
+            response.__enter__.return_value.status = 202
+            with patch("eidf.indexnow.urllib.request.urlopen", return_value=response) as urlopen:
+                ping(output, old_path)
+            request = urlopen.call_args.args[0]
+            body = json.loads(request.data)
+            self.assertEqual(body["host"], "egyptdigitalrights.github.io")
+            self.assertEqual(body["urlList"], ["https://egyptdigitalrights.github.io/en/"])
+
+    def test_indexnow_skips_requests_when_hashes_are_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            hashes = {"https://egyptdigitalrights.github.io/en/": "same"}
+            (output / "hashes.json").write_text(json.dumps(hashes), "utf-8")
+            old_path = output / "old.json"
+            old_path.write_text(json.dumps(hashes), "utf-8")
+            with patch("eidf.indexnow.urllib.request.urlopen") as urlopen:
+                ping(output, old_path)
+            urlopen.assert_not_called()
 
 
 if __name__ == "__main__":

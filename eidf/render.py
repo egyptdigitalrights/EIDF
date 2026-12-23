@@ -182,6 +182,15 @@ def _page(lang, route, title, description, main, node, alternatives, image="", s
     canonical_url = canonical(SITE_URL, route)
     image_url = _absolute_asset(image) or SITE_URL + "assets/images/logo.png"
     jsonld = serialize_schema(node, SITE_URL)
+    feeds = "".join(
+        f'<link rel="alternate" type="application/rss+xml" title="{escape(feed_title, quote=True)}" '
+        f'href="{escape(BASE_PATH + feed_path, quote=True)}">'
+        for feed_title, feed_path in (
+            ("EIDF Research (English)", "en/rss.xml"),
+            ("EIDF Research (Arabic)", "ar/rss.xml"),
+            ("EIDF Research (All languages)", "rss.xml"),
+        )
+    )
     html = _template("base.html", {
         "lang": lang,
         "direction": "rtl" if lang == "ar" else "ltr",
@@ -189,6 +198,7 @@ def _page(lang, route, title, description, main, node, alternatives, image="", s
         "description": escape(description, quote=True),
         "canonical": escape(canonical_url, quote=True),
         "hreflang": alternate_links(SITE_URL, alternatives),
+        "feeds": feeds,
         "logo": escape(BASE_PATH + "assets/images/logo.png", quote=True),
         "stylesheet": escape(BASE_PATH + "assets/css/site.css", quote=True),
         "inline_styles": f"<style>{ansi_stylesheet()}</style>" if ansi_stylesheet() else "",
