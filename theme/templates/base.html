@@ -3,25 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
-<meta name="robots" content="max-image-preview:large,max-snippet:-1">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="{{ canonical }}">
 {{ hreflang }}
 {{ feeds }}
-<link rel="icon" href="{{ logo }}">
-<link rel="stylesheet" href="{{ stylesheet }}">
+{{ head }}
+<link rel="icon" href="{{ base }}assets/images/logo-192.webp">
+<link rel="stylesheet" href="{{ base }}assets/css/site.css">
 {{ inline_styles }}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EIDF">
+<meta property="og:locale" content="{{ locale }}">
 <meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ canonical }}">
 <meta property="og:image" content="{{ image }}">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){}</script>
 <script type="application/ld+json">{{ jsonld }}</script>
 </head>
 <body>
 {{ navigation }}
-<main>{{ main }}</main>
-<footer><p>{{ note }}</p><p class="copyright">© {{ year }} {{ organization }}. {{ copyright }}</p></footer>
-{{ script }}
+<main id="main">{{ main }}</main>
+<footer>
+<div class="freedom">
+<img src="{{ base }}assets/images/logo-192.webp" alt="{{ organization }}" width="96" height="96" loading="lazy">
+<div><h2>{{ footer_title }}</h2><p>{{ footer_text }}</p></div>
+</div>
+<p>{{ note }}</p>
+<p>© {{ year }} {{ organization }}. {{ copyright }}</p>
+</footer>
+<script src="{{ base }}assets/js/site.js" defer></script>
 </body>
 </html>
