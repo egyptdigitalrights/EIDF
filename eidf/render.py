@@ -13,7 +13,7 @@ from .content import IMAGE_SUFFIXES, discover
 from .seo import alternate_links, canonical, serialize_schema, write_hashes, write_site_metadata
 
 
-SITE_URL = (os.environ.get("SITE_URL") or "https://egyptdigitalrights.github.io/EIDF").rstrip("/") + "/"
+SITE_URL = (os.environ.get("SITE_URL") or "https://egyptdigitalrights.github.io/").rstrip("/") + "/"
 BASE_PATH = "/" + urlparse(SITE_URL).path.strip("/") + "/" if urlparse(SITE_URL).path.strip("/") else "/"
 OUTPUT = Path("dist")
 INDEXNOW_KEY = "7f3c9a1e5b2d48c6a0e4f917d3b85c21"

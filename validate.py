@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 
 ROOT = Path("dist")
-SITE_URL = (os.environ.get("SITE_URL") or "https://egyptdigitalrights.github.io/EIDF").rstrip("/")
+SITE_URL = (os.environ.get("SITE_URL") or "https://egyptdigitalrights.github.io/").rstrip("/")
 
 
 class PageParser(HTMLParser):

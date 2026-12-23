@@ -34,8 +34,8 @@ jobs:
         with:
           enablement: true
       - run: |
-          echo "SITE_URL=${{ steps.p.outputs.base_url }}" >> $GITHUB_ENV
-          curl -fsS "${{ steps.p.outputs.base_url }}/hashes.json" -o old.json || echo '{}' > old.json
+          echo "SITE_URL=https://egyptdigitalrights.github.io/" >> $GITHUB_ENV
+          curl -fsS "https://egyptdigitalrights.github.io/hashes.json" -o old.json || echo '{}' > old.json
       - run: python build.py
       - uses: actions/upload-pages-artifact@v3
         with:
