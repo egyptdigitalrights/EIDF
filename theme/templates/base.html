@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<meta name="robots" content="max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="{{ canonical }}">
+{{ hreflang }}
+<link rel="icon" href="{{ logo }}">
+<link rel="stylesheet" href="{{ stylesheet }}">
+{{ inline_styles }}
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ image }}">
+<script type="application/ld+json">{{ jsonld }}</script>
+</head>
+<body>
+{{ navigation }}
+<main>{{ main }}</main>
+<footer><p>{{ note }}</p><p class="copyright">© {{ year }} {{ organization }}. {{ copyright }}</p></footer>
+{{ script }}
+</body>
+</html>

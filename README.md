@@ -4,11 +4,12 @@ The Egyptian Initiative for Digital Freedom (EIDF) is an independent research an
 
 ## Repository layout
 
-- `assets/fonts/` contains the bundled Inter variable font and its license. The Arabic font, Cairo, is downloaded from a pinned, checksum-verified npm package during the build and served from the site itself, so visitors make no third-party font requests.
-- `assets/images/logo.png` is the site logo.
-- `content/` contains English and Arabic Markdown pages. Longer article bodies can live in `content/research/` and be referenced from a page's frontmatter with `content_file: research/<slug>.<lang>.md`; the referenced text is rendered on the page and included in search. Give language versions the same page slug (for example, `study.en.md` and `study.ar.md`) so the site links them as translations.
-- Put article images in `content/images/`; `content/ascii-art.ans` is the colored landing-page hero.
-- `build.py` generates the static site in `dist/`.
+- `content/pages/` holds the English and Arabic About, Contact, and Legal pages.
+- `content/research/<slug>/` holds each study as `en.md` and `ar.md`, with that study's images beside the Markdown (usually in an `images/` subdirectory). Local images can be set with `image: images/cover.jpg` in frontmatter or embedded with a relative Markdown image link.
+- `theme/templates/` contains the base, home, article, and research-card templates.
+- `theme/static/` contains the self-hosted CSS, minimal search JavaScript, Inter and Cairo fonts, logo, and ANSI hero artwork. Visitors make no third-party font or script requests.
+- `eidf/` contains Markdown loading/validation, rendering, SEO/feed generation, ANSI formatting, and IndexNow submission.
+- `build.py` generates the static site in `dist/`; `build.py ping` submits changed URLs to IndexNow.
 - `.github/workflows/pages.yml` builds and deploys the site to GitHub Pages.
 
 ## Build locally

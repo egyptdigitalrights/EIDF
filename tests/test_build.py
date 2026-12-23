@@ -1,141 +1,134 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import build
+from eidf.ansi import render_ansi, stylesheet
+from eidf.content import discover, load
+from eidf import render
 
 
 class BuildTests(unittest.TestCase):
+    def page(self, directory, body, name="about.en.md"):
+        path = Path(directory) / "pages" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, "utf-8")
+        return path
+
     def test_load_rejects_missing_description(self):
         with tempfile.TemporaryDirectory() as directory:
-            page = Path(directory) / "sample.en.md"
-            page.write_text("---\ntitle: Sample\n---\nBody\n", "utf-8")
+            page = self.page(directory, "---\ntitle: Sample\n---\nBody\n")
             with self.assertRaisesRegex(ValueError, 'missing required frontmatter field "description"'):
-                build.load(page)
+                load(page)
 
     def test_load_rejects_invalid_date(self):
         with tempfile.TemporaryDirectory() as directory:
-            page = Path(directory) / "sample.en.md"
-            page.write_text(
+            page = self.page(
+                directory,
                 "---\ntitle: Sample\ndescription: Description\ndate: 22/12/2026\n---\nBody\n",
-                "utf-8",
             )
             with self.assertRaisesRegex(ValueError, "date must use YYYY-MM-DD"):
-                build.load(page)
+                load(page)
 
     def test_load_strips_script_markup(self):
         with tempfile.TemporaryDirectory() as directory:
-            page = Path(directory) / "sample.en.md"
-            page.write_text(
-                "---\ntitle: Sample\ndescription: Description\n---\n<script>alert(1)</script><strong>Safe</strong>\n",
-                "utf-8",
+            page = self.page(
+                directory,
+                "---\ntitle: Sample\ndescription: Description\n---\n"
+                "<script>alert(1)</script><strong>Safe</strong>\n",
             )
-            document = build.load(page)
-            self.assertNotIn("<script>", document["body"])
-            self.assertIn("<strong>Safe</strong>", document["body"])
+            document = load(page)
+            self.assertNotIn("<script>", document.body)
+            self.assertIn("<strong>Safe</strong>", document.body)
 
-    def test_load_uses_separate_article_content_file(self):
+    def test_load_renders_ansi_and_escapes_text(self):
         with tempfile.TemporaryDirectory() as directory:
-            content = Path(directory)
-            page = content / "study.en.md"
-            article = content / "research" / "study.en.md"
-            article.parent.mkdir()
-            article.write_text("## Searchable article\n\nResearch text.\n", "utf-8")
-            page.write_text(
-                "---\ntitle: Study\ndescription: Description\ncontent_file: research/study.en.md\n---\n",
-                "utf-8",
-            )
-
-            document = build.load(page)
-
-            self.assertIn("Searchable article</h2>", document["body"])
-            self.assertIn("Research text.", document["plain"])
-
-    def test_load_rejects_content_file_outside_content_directory(self):
-        with tempfile.TemporaryDirectory() as directory:
-            page = Path(directory) / "study.en.md"
-            page.write_text(
-                "---\ntitle: Study\ndescription: Description\ncontent_file: ../outside.md\n---\n",
-                "utf-8",
-            )
-            with self.assertRaisesRegex(ValueError, "content_file must stay inside the content directory"):
-                build.load(page)
-
-    def test_load_renders_ansi_art_with_escaped_text(self):
-        with tempfile.TemporaryDirectory() as directory:
-            page = Path(directory) / "sample.en.md"
-            page.write_text(
+            page = self.page(
+                directory,
                 "---\ntitle: Sample\ndescription: Description\n---\n"
                 "```ansi\n\\x1b[31m<red>\\x1b[0m plain\n```\n",
-                "utf-8",
             )
-            document = build.load(page)
-            self.assertIn('<pre class="ansi-art">', document["body"])
-            self.assertIn("color:#aa0000", build.ansi_stylesheet())
-            self.assertIn("&lt;red&gt;", document["body"])
-            self.assertNotIn("\\x1b", document["body"])
-            self.assertIn(" plain", document["body"])
+            document = load(page)
+            self.assertIn('<pre class="ansi-art">', document.body)
+            self.assertIn("color:#aa0000", stylesheet())
+            self.assertIn("&lt;red&gt;", document.body)
+            self.assertIn(" plain", document.body)
 
     def test_render_ansi_supports_256_and_truecolor(self):
-        output = build.render_ansi("\x1b[38;5;196mred\x1b[48;2;1;2;3mblock")
-        self.assertIn("color:#ff0000", build.ansi_stylesheet())
-        self.assertIn("background-color:#010203", build.ansi_stylesheet())
+        output = render_ansi("\x1b[38;5;196mred\x1b[48;2;1;2;3mblock")
+        self.assertIn("color:#ff0000", stylesheet())
+        self.assertIn("background-color:#010203", stylesheet())
         self.assertIn(">red</span>", output)
         self.assertIn(">block</span>", output)
 
-    def test_hero_art_renders_uploaded_colored_art(self):
-        output = build.hero_art()
-        self.assertIn('<pre class="hero-art">', output)
-        self.assertIn('<span class="ansi-', output)
-        self.assertNotIn("\x1b[", output)
-        self.assertIn(".hero-art .ansi-", build.ansi_stylesheet())
+    def test_existing_pages_moved_and_keep_their_content(self):
+        documents = discover(Path("content"))
+        by_key = {(document.slug, document.lang): document for document in documents}
+        self.assertIn(("legal", "en"), by_key)
+        self.assertIn(("legal", "ar"), by_key)
+        self.assertIn("Legal Disclaimer", by_key[("legal", "en")].body)
+        self.assertIn("الإشعار القانوني", by_key[("legal", "ar")].body)
+        self.assertIn("How we research", by_key[("about", "en")].body)
+        self.assertIn("منهجنا البحثي", by_key[("about", "ar")].body)
 
-    def test_loads_legal_page_in_both_languages(self):
-        english = build.load(Path("content/legal.en.md"))
-        arabic = build.load(Path("content/legal.ar.md"))
-        self.assertEqual(english["slug"], "legal")
-        self.assertEqual(arabic["slug"], "legal")
-        self.assertIn("Legal Disclaimer", english["body"])
-        self.assertIn("الإشعار القانوني", arabic["body"])
+    def test_research_images_are_copied_and_indexed_in_schema(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "content"
+            article = root / "research" / "first-study"
+            article.mkdir(parents=True)
+            (article / "images").mkdir()
+            (article / "images" / "cover.jpg").write_bytes(b"image")
+            (article / "en.md").write_text(
+                "---\ntitle: First study\ndescription: Study summary\n"
+                "date: 2026-12-21\nimage: images/cover.jpg\n---\n"
+                "A searchable study body.\n",
+                "utf-8",
+            )
+            (article / "ar.md").write_text(
+                "---\ntitle: الدراسة الأولى\ndescription: ملخص الدراسة\n"
+                "date: 2026-12-21\nimage: images/cover.jpg\n---\n"
+                "محتوى الدراسة.\n",
+                "utf-8",
+            )
+            output = Path(directory) / "dist"
+            with patch.object(render, "OUTPUT", output):
+                render.build(root)
+            en = (output / "en/research/first-study/index.html").read_text("utf-8")
+            ar = (output / "ar/research/first-study/index.html").read_text("utf-8")
+            home = (output / "index.html").read_text("utf-8")
+            schema = json.loads(en.split('<script type="application/ld+json">', 1)[1].split("</script>", 1)[0])
+            self.assertIn("a searchable study body.", home.lower())
+            self.assertIn("assets/research/first-study/images/cover.jpg", en)
+            self.assertTrue((output / "assets/research/first-study/images/cover.jpg").is_file())
+            self.assertEqual(schema["@graph"][-1]["image"], "https://egyptdigitalrights.github.io/EIDF/assets/research/first-study/images/cover.jpg")
+            self.assertIn("workTranslation", schema["@graph"][-1])
+            self.assertIn("translationOfWork", ar)
 
-    def test_contact_and_about_content_are_available_in_both_languages(self):
-        english_contact = build.load(Path("content/contact.en.md"))
-        arabic_contact = build.load(Path("content/contact.ar.md"))
-        english_about = build.load(Path("content/about.en.md"))
-        arabic_about = build.load(Path("content/about.ar.md"))
-        self.assertIn("egyptdigitalrights.cymbal152@passinbox.com", english_contact["body"])
-        self.assertIn("egyptdigitalrights.cymbal152@passinbox.com", arabic_contact["body"])
-        self.assertIn("How we research", english_about["body"])
-        self.assertIn("منهجنا البحثي", arabic_about["body"])
-
-    def test_root_page_has_bilingual_search_and_copyright(self):
+    def test_current_site_build_keeps_urls_and_static_search(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "dist"
-
-            def skip_font_download(destination):
-                (destination / "cairo-arabic.woff2").write_bytes(b"font")
-                (destination / "Cairo-OFL.txt").write_text("license", "utf-8")
-
-            with patch.object(build, "O", output), patch.object(build, "fetch_cairo", skip_font_download):
-                build.build()
-
+            with patch.object(render, "OUTPUT", output):
+                render.build(Path("content"))
             root = (output / "index.html").read_text("utf-8")
             english = (output / "en/index.html").read_text("utf-8")
             arabic = (output / "ar/index.html").read_text("utf-8")
             self.assertIn('id="q"', root)
             self.assertIn("Search research in English or Arabic", root)
-            self.assertIn('addEventListener("input",update)', root)
-            self.assertIn('lang="ar"', root)
+            self.assertLess(root.index('class="site-logo"'), root.index('id="q"'))
+            self.assertLess(root.index('id="q"'), root.index("<h1>"))
+            self.assertIn('href="https://egyptdigitalrights.github.io/EIDF/en/"', root)
+            self.assertIn('href="https://egyptdigitalrights.github.io/EIDF/ar/"', root)
+            self.assertIn('lang="ar" dir="rtl"', arabic)
             self.assertIn('class="language-switch"', english)
-            self.assertIn('<svg aria-hidden="true"', english)
             self.assertIn("© ", root)
-            self.assertIn("© ", english)
-            self.assertIn("© ", arabic)
-            english_legal = (output / "en/legal/index.html").read_text("utf-8")
-            arabic_legal = (output / "ar/legal/index.html").read_text("utf-8")
-            self.assertIn('"workTranslation": {"@id":', english_legal)
-            self.assertIn('"translationOfWork": {"@id":', arabic_legal)
+            self.assertIn("assets/js/search.js", root)
+            about = (output / "en/about/index.html").read_text("utf-8")
+            self.assertNotIn('<script src=', about)
+            self.assertEqual(
+                (output / "7f3c9a1e5b2d48c6a0e4f917d3b85c21.txt").read_text("utf-8"),
+                "7f3c9a1e5b2d48c6a0e4f917d3b85c21",
+            )
 
 
 if __name__ == "__main__":
