@@ -8,6 +8,7 @@ import sys
 
 import bleach
 import markdown
+from markdown.extensions.toc import slugify_unicode
 
 from .ansi import render_block
 
@@ -71,7 +72,9 @@ def _render_markdown(text, source, slug, kind, base_path):
         return f"\n\n{marker}\n\n"
 
     text = re.sub(r"^```ansi[ \t]*\r?\n(.*?)^```[ \t]*$", replace_ansi, text, flags=re.M | re.S | re.I)
-    body = markdown.markdown(text, extensions=["extra", "toc"])
+    body = markdown.markdown(
+        text, extensions=["extra", "toc"], extension_configs={"toc": {"slugify": slugify_unicode}}
+    )
     for index, block in enumerate(ansi):
         body = body.replace(f"<p>EIDFANSIBLOCK{index}TOKEN</p>", block)
 
@@ -105,9 +108,41 @@ def _render_markdown(text, source, slug, kind, base_path):
     return safe, plain
 
 
+MONTHS = (
+    "january february march april may june july august september october november december",
+    "يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر",
+)
+
+
+def _derive(fields, text):
+    """Fill missing research metadata from the Markdown itself; frontmatter wins."""
+    fields = dict(fields)
+    title = re.match(r"\s*#[ \t]+(.+?)[ \t]*\n", text)
+    if title:
+        fields.setdefault("title", title.group(1))
+        text = text[title.end():]
+    if not fields.get("description"):
+        section = re.search(r"^##[ \t]+(?:Abstract|الملخص)[ \t]*\n+(.+)$", text, re.M)
+        first = section or re.search(r"^(?![#>*|!\-\s`<])(.+)$", text, re.M)
+        if first:
+            summary = re.sub(r"[*_`]|\[\^[^\]]*\]|\]\([^)]*\)|\[", "", first.group(1)).strip()
+            if len(summary) > 160:
+                summary = summary[:157].rsplit(" ", 1)[0] + "…"
+            fields["description"] = summary
+    if not fields.get("date"):
+        for names in MONTHS:
+            months = names.split()
+            found = re.search(rf"(\d{{1,2}}) ({'|'.join(months)}) (\d{{4}})", text[:1500], re.I)
+            if found:
+                number = months.index(found.group(2).lower()) + 1
+                fields["date"] = f"{found.group(3)}-{number:02d}-{int(found.group(1)):02d}"
+    return fields, text
+
+
 def load(path, base_path="/"):
     path = Path(path)
     fields, text = _frontmatter(path)
+    name = re.search(r"(?:^|[-_.])(en|ar)$", path.stem)
     if path.parent.name == "pages" or (
         path.parent.name == "content" and not (path.parent / "pages").is_dir()
     ):
@@ -117,8 +152,10 @@ def load(path, base_path="/"):
             raise ValueError(f"{path}: page filename must end in .en.md or .ar.md")
     else:
         kind = "research"
-        slug = path.parent.name
-        lang = path.stem
+        slug = path.parent.name.lower()
+        lang = name.group(1) if name else path.stem
+        if path.parent.parent.name == "research":
+            fields, text = _derive(fields, text)
     if lang not in LANGUAGES:
         raise ValueError(f"{path}: language must be en or ar")
     title = fields.get("title", "").strip()
@@ -150,6 +187,10 @@ def load(path, base_path="/"):
     else:
         cover = re.search(r'<img[^>]+src="([^"]+)"', body)
         image = cover.group(1) if cover else ""
+        if not image and kind == "research":
+            files = sorted(p for p in path.parent.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES and p.stat().st_size > 100)
+            if files:
+                image = _asset_reference(files[0].name, slug, kind, base_path)
     return Document(
         slug=slug,
         lang=lang,
@@ -177,7 +218,8 @@ def discover(content_root=Path("content"), base_path="/"):
     )
     for directory in sorted((root / "research").iterdir()) if (root / "research").is_dir() else ():
         if directory.is_dir() and not directory.name.startswith("_"):
-            paths.extend(directory / f"{lang}.md" for lang in ("en", "ar") if (directory / f"{lang}.md").is_file())
+            # en.md, anything-en.md or anything.en.md (same for ar)
+            paths.extend(sorted(p for p in directory.glob("*.md") if re.search(r"(?:^|[-_.])(en|ar)$", p.stem)))
     documents = [document for path in paths for document in [load(path, base_path)] if not document.draft]
     seen = set()
     for document in documents:

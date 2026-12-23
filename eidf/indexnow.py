@@ -27,18 +27,22 @@ def ping(output=Path("dist"), old_path=Path("old.json")):
     changed.sort()
     if not changed:
         return
-    body = json.dumps(
-        {
-            "host": site.netloc,
-            "key": INDEXNOW_KEY,
-            "keyLocation": SITE_URL + INDEXNOW_KEY + ".txt",
-            "urlList": changed,
-        }
-    ).encode()
+    # The protocol accepts at most 10,000 URLs per POST.
+    for start in range(0, len(changed), 10000):
+        _submit(site.netloc, changed[start:start + 10000])
+
+
+def _submit(host, urls):
+    body = json.dumps({
+        "host": host,
+        "key": INDEXNOW_KEY,
+        "keyLocation": SITE_URL + INDEXNOW_KEY + ".txt",
+        "urlList": urls,
+    }).encode()
     request = urllib.request.Request(
         "https://api.indexnow.org/indexnow",
         body,
         {"Content-Type": "application/json; charset=utf-8"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
-        print(response.status)
+        print(f"IndexNow: HTTP {response.status} for {len(urls)} URLs")

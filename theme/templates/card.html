@@ -1,9 +1,8 @@
-<li class="research-card{{ card_class }}" data-search="{{ search_text }}">
-  {{ thumbnail }}
-  <div>
-    <h3><a href="{{ href }}" lang="{{ card_lang }}" dir="{{ card_direction }}">{{ heading }}</a></h3>
-    {{ language_label }}
-    {{ published }}
+<li class="research-card{{ card_class }}" data-url="{{ href }}">
+  <div lang="{{ card_lang }}" dir="{{ card_direction }}">
+    <h3><a href="{{ href }}">{{ heading }}</a></h3>
+    <div class="article-meta">{{ meta }}</div>
     <p>{{ description }}</p>
   </div>
+  {{ thumbnail }}
 </li>

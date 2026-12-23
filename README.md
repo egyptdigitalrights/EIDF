@@ -1,13 +1,15 @@
 # EIDF
 
+**Website: https://egyptdigitalrights.github.io/** ([العربية](https://egyptdigitalrights.github.io/ar/))
+
 The Egyptian Initiative for Digital Freedom (EIDF) is an independent research and documentation project. The information on this site is provided for general information and research purposes only.
 
 ## Repository layout
 
 - `content/pages/` holds the English and Arabic About, Contact, and Legal pages.
-- `content/research/<slug>/` holds each study as `en.md` and `ar.md`, with that study's images beside the Markdown (usually in an `images/` subdirectory). Local images can be set with `image: images/cover.jpg` in frontmatter or embedded with a relative Markdown image link.
+- `content/research/<Folder>/` holds one study: `name-en.md` and `name-ar.md` (or `en.md` / `ar.md`) plus its images. Frontmatter is optional: the title comes from the first `#` heading, the description from the abstract, and the date from a line such as "21 December 2026". The first image in the folder is the cover.
 - `theme/templates/` contains the base, home, article, and research-card templates.
-- `theme/static/` contains the self-hosted CSS, minimal search JavaScript, Inter and Cairo fonts, logo, and ANSI hero artwork. Visitors make no third-party font or script requests.
+- `theme/static/` contains the self-hosted CSS, one small script (search, theme, art rotation), Inter and Cairo fonts, logo, and ANSI artwork (`theme/static/Assets*/*.ans`, rendered to WebP at build time). Visitors make no third-party font or script requests.
 - `eidf/` contains Markdown loading/validation, rendering, SEO/feed generation, ANSI formatting, and IndexNow submission.
 - `build.py` generates the static site in `dist/`; `build.py ping` submits changed URLs to IndexNow.
 - The generated site includes `robots.txt`, `sitemap.xml`, and combined plus English and Arabic RSS feeds (`rss.xml`, `en/rss.xml`, and `ar/rss.xml`).

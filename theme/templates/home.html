@@ -1,14 +1,14 @@
 <header class="site-header">
-  <img class="site-logo" src="{{ logo }}" alt="" width="120" height="120">
-  <label class="search">
-    <span class="visually-hidden">{{ search_label }}</span>
-    <input type="search" id="q" placeholder="{{ search_label }}" autocomplete="off">
-  </label>
+  {{ hero }}
+  <div class="search" role="search">
+    <label class="visually-hidden" for="q">{{ search_label }}</label>
+    <input type="search" id="q" placeholder="{{ search_label }}" autocomplete="off" data-indexes="{{ indexes }}" data-results="{{ results }}">
+    <p class="search-status" id="search-status" role="status"></p>
+  </div>
   <h1>{{ heading }}</h1>
   {{ language_links }}
   <p>{{ introduction }}</p>
 </header>
 <h2 class="section-title">{{ section_title }}</h2>
 <ul class="research-list">{{ cards }}</ul>
-<p id="empty-state"{{ empty_hidden }}>{{ empty_text }}</p>
-<p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+<p id="empty-state" hidden>{{ empty_text }}</p>
