@@ -1,0 +1,1 @@
+"""EIDF static research site."""

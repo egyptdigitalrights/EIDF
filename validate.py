@@ -2,6 +2,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 import os
+import json
 import sys
 import xml.etree.ElementTree as ET
 
@@ -16,6 +17,9 @@ class PageParser(HTMLParser):
         self.urls = []
         self.ids = set()
         self.duplicate_ids = set()
+        self.schema = []
+        self.reading_schema = False
+        self.remote_requests = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -27,6 +31,23 @@ class PageParser(HTMLParser):
         for name in ("href", "src"):
             if name in values:
                 self.urls.append(values[name])
+                parsed = urlparse(values[name])
+                if parsed.scheme and parsed.netloc and (
+                    (tag == "script" and name == "src")
+                    or (tag == "link" and name == "href" and values.get("rel") == "stylesheet")
+                ):
+                    self.remote_requests.append(values[name])
+        self.reading_schema = (
+            tag == "script" and values.get("type") == "application/ld+json"
+        )
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.reading_schema = False
+
+    def handle_data(self, data):
+        if self.reading_schema:
+            self.schema.append(data)
 
 
 def resolve_local_url(url, source):
@@ -51,6 +72,15 @@ def check_html_files(errors):
             errors.append(f"{page}: missing HTML5 doctype")
         parser = PageParser()
         parser.feed(text)
+        for url in parser.remote_requests:
+            errors.append(f"{page}: third-party request in page markup {url}")
+        if not parser.schema:
+            errors.append(f"{page}: missing schema.org JSON-LD")
+        for schema in parser.schema:
+            try:
+                json.loads(schema)
+            except json.JSONDecodeError as exc:
+                errors.append(f"{page}: invalid schema.org JSON-LD: {exc}")
         for duplicate_id in parser.duplicate_ids:
             errors.append(f"{page}: duplicate id {duplicate_id!r}")
         for url in parser.urls:
